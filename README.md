@@ -24,7 +24,7 @@ HowTo SWT 是 Howard 为 J-1 Summer Work Travel（SWT）学生制作的中文 AI
 
 约 80 秒，看完就知道 HowTo SWT／小How 是干什么的：
 
-[![HowTo SWT 介绍视频](docs/media/howto-swt-intro-poster.jpg)](docs/media/howto-swt-intro.mp4)
+<a href="docs/media/howto-swt-intro.mp4"><img src="docs/media/howto-swt-intro-poster.jpg" alt="HowTo SWT 介绍视频" width="320" /></a>
 
 **[▶ 观看介绍视频](docs/media/howto-swt-intro.mp4)**
 
