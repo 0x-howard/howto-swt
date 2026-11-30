@@ -1,6 +1,6 @@
 # HowTo SWT
 
-![版本](https://img.shields.io/badge/version-1.7.8-2563EB.svg?style=flat-square) ![语言](https://img.shields.io/badge/语言-中文-16A34A.svg?style=flat-square)
+![版本](https://img.shields.io/badge/version-1.7.9-2563EB.svg?style=flat-square) ![语言](https://img.shields.io/badge/语言-中文-16A34A.svg?style=flat-square)
 
 ## HowTo SWT 是什么
 
@@ -19,6 +19,14 @@ HowTo SWT 是 Howard 为 J-1 Summer Work Travel（SWT）学生制作的中文 AI
 
 > **第一次用／给小白？** → [新手入门](docs/新手入门.md)  
 > 里面用白话写了：SWT 是什么、机构／Sponsor／Offer 是什么、小How 能做什么和不能做什么、怎么开口问。Agent 向新手介绍本工具时，优先读这一页。
+
+## 介绍视频
+
+约 80 秒，看完就知道 HowTo SWT／小How 是干什么的：
+
+[![HowTo SWT 介绍视频](docs/media/howto-swt-intro-poster.jpg)](docs/media/howto-swt-intro.mp4)
+
+**[▶ 观看介绍视频](docs/media/howto-swt-intro.mp4)**
 
 ## 快速开始
 
@@ -99,11 +107,11 @@ npx -y skills add 0x-howard/howto-swt -g --all
 <!-- CHANGELOG_LATEST_START -->
 | 版本 | 更新 |
 |---|---|
+| v1.7.9 | README／新手入门增加 HowTo SWT 介绍视频。 |
 | v1.7.8 | README 增加新手入门入口；新手入门补全 SWT 白话与小How 能做／不能做。 |
 | v1.7.7 | 六维二工按周边场所五档🌟给分（估）；分析如「周围餐馆较多，有二工机会」。 |
 | v1.7.6 | 缺项目费先问报名机构，再用机构对照表默认值填测算。 |
 | v1.7.5 | 落地便利先写 SSA 办公室；再联网估岗位到办公室车程，表内排序不当远近。 |
-| v1.7.4 | 岗位测算按字段清单扫缺项：缺几个就几道独立 AskQuestion；已读字段不再复述确认。 |
 | v1.7.2 | 看 Offer 时按地址／城市查附近 SSA（同城→ZIP→同州），写入落地便利；非 GPS 里程。 |
 <!-- CHANGELOG_LATEST_END -->
 

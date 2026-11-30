@@ -1,6 +1,6 @@
 {
   "product": "howto-swt",
-  "version": "1.7.8",
-  "notice": "README 增加新手入门入口；新手入门补全 SWT 白话与小How 能做／不能做。",
+  "version": "1.7.9",
+  "notice": "README 增加 HowTo SWT 介绍视频入口。",
   "details_url": "https://github.com/0x-howard/howto-swt/blob/main/docs/CHANGELOG.md"
 }

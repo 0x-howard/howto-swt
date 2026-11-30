@@ -1,5 +1,10 @@
 # HowTo SWT 更新记录
 
+## v1.7.9
+
+- README 增加介绍视频（封面可点进 `docs/media/howto-swt-intro.mp4`）
+- 新手入门同步视频链接
+
 ## v1.7.8
 
 - README 顶部增加「第一次用／给小白」链接窗口，指向新手入门
