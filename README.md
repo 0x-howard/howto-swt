@@ -15,7 +15,7 @@ HowTo SWT 是 Howard 为 J-1 Summer Work Travel（SWT）学生制作的中文 AI
 - 核对 DS-2019、DS-160 和面签材料
 - 安排入境、SSN、换岗和在美生活
 
-作者：Howard · @哎哟不想上早八啊（全平台同名）
+作者：Howard [@哎哟不想上早八啊](https://www.xiaohongshu.com/user/profile/62ac4357000000001902b899)（全平台同名） [howtocross.com](https://howtocross.com/)
 
 > **第一次用／给小白？** → [新手入门](docs/新手入门.md)  
 > 里面用白话写了：SWT 是什么、机构／Sponsor／Offer 是什么、小How 能做什么和不能做什么、怎么开口问。Agent 向新手介绍本工具时，优先读这一页。
@@ -131,6 +131,6 @@ npx -y skills add 0x-howard/howto-swt -g --all
 | [完整更新记录](docs/CHANGELOG.md) | 版本细节 |
 | [提交问题或建议](https://github.com/0x-howard/howto-swt/issues) | 反馈 |
 
-作者：Howard · GitHub [`0x-howard`](https://github.com/0x-howard) · @哎哟不想上早八啊（全平台同名）
+作者：Howard GitHub [`0x-howard`](https://github.com/0x-howard) [@哎哟不想上早八啊](https://www.xiaohongshu.com/user/profile/62ac4357000000001902b899)（全平台同名） [howtocross.com](https://howtocross.com/)
 
 小How 帮你整理信息、做判断。签证和 Sponsor 的具体要求，请看你收到的文件和官方通知
