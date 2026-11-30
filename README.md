@@ -4,7 +4,11 @@
 
 ## HowTo SWT 是什么
 
-HowTo SWT 是 Howard 为 J-1 Summer Work Travel（SWT）学生制作的中文 AI Skills 工具箱，共 7 个 Skill。安装到 Claude Code、Cursor、Codex、WorkBuddy、豆包等支持 Skills 的 Agent 后，叫一声"小How"就能用。
+HowTo SWT 是 Howard 为 J-1 Summer Work Travel（SWT）学生制作的中文 AI Skills 工具箱，共 7 个 Skill。
+
+安装到 Claude Code、Cursor、Codex、WorkBuddy、豆包等支持 Skills 的 Agent 后，叫一声"小How"就能用。
+
+SWT（Summer Work Travel）是美国 J-1 交流项目：在读大学生暑期赴美打工、旅行。
 
 装好后，你可以让小How：
 
@@ -15,10 +19,9 @@ HowTo SWT 是 Howard 为 J-1 Summer Work Travel（SWT）学生制作的中文 AI
 - 核对 DS-2019、DS-160 和面签材料
 - 安排入境、SSN、换岗和在美生活
 
-作者：Howard [@哎哟不想上早八啊](https://www.xiaohongshu.com/user/profile/62ac4357000000001902b899)（全平台同名） [howtocross.com](https://howtocross.com/)
+作者：Howard [@哎哟不想上早八啊](https://www.xiaohongshu.com/user/profile/62ac4357000000001902b899)（全平台同名）
 
-> **第一次用／给小白？** → [新手入门](docs/新手入门.md)  
-> 里面用白话写了：SWT 是什么、机构／Sponsor／Offer 是什么、小How 能做什么和不能做什么、怎么开口问。Agent 向新手介绍本工具时，优先读这一页。
+SWT网站：[howtocross.com](https://howtocross.com/)
 
 ## 介绍
 
@@ -125,12 +128,13 @@ npx -y skills add 0x-howard/howto-swt -g --all
 
 | 文档 | 用途 |
 |---|---|
-| [新手入门](docs/新手入门.md) | 小白／第一次用：SWT 术语 + 能做／不能做 + 怎么问 |
 | [安装说明](docs/INSTALL.md) | 安装与排查 |
 | [数据与隐私](docs/data-and-privacy.md) | 发材料前要遮什么 |
 | [完整更新记录](docs/CHANGELOG.md) | 版本细节 |
 | [提交问题或建议](https://github.com/0x-howard/howto-swt/issues) | 反馈 |
 
-作者：Howard GitHub [`0x-howard`](https://github.com/0x-howard) [@哎哟不想上早八啊](https://www.xiaohongshu.com/user/profile/62ac4357000000001902b899)（全平台同名） [howtocross.com](https://howtocross.com/)
+作者：Howard GitHub [`0x-howard`](https://github.com/0x-howard) [@哎哟不想上早八啊](https://www.xiaohongshu.com/user/profile/62ac4357000000001902b899)（全平台同名）
+
+SWT网站：[howtocross.com](https://howtocross.com/)
 
 小How 帮你整理信息、做判断。签证和 Sponsor 的具体要求，请看你收到的文件和官方通知
