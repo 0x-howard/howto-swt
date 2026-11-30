@@ -26,9 +26,11 @@ HowTo SWT 是 Howard 为 J-1 Summer Work Travel（SWT）学生制作的中文 AI
 
 <img src="docs/media/howto-swt-intro-preview.gif" alt="HowTo SWT 介绍预览" width="240" />
 
-**[▶ 点这里打开完整视频（GitHub 播放器）](https://github.com/0x-howard/howto-swt/blob/main/docs/media/howto-swt-intro.mp4)**
+**推荐（小红书，国内可直接播）：** [「全网首发」赴美带薪 SWT 的个人 AI 助手](https://www.xiaohongshu.com/discovery/item/6b0d1ec3000000002b01c2f8?source=webshare&xhsshare=pc_web&xsec_token=ABXV7BbfT4cjRAAi43RK6W00Xg3Z5J6vfshauha8U85Hw=&xsec_source=pc_share) · @哎哟不想上早八啊
 
-备用直链（浏览器直接播／下载）：[howto-swt-intro.mp4](https://cdn.jsdelivr.net/gh/0x-howard/howto-swt@main/docs/media/howto-swt-intro.mp4)
+备用：
+- [GitHub 播放器](https://github.com/0x-howard/howto-swt/blob/main/docs/media/howto-swt-intro.mp4)
+- [mp4 直链](https://cdn.jsdelivr.net/gh/0x-howard/howto-swt@main/docs/media/howto-swt-intro.mp4)
 
 ## 快速开始
 
