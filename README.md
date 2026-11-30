@@ -20,17 +20,9 @@ HowTo SWT 是 Howard 为 J-1 Summer Work Travel（SWT）学生制作的中文 AI
 > **第一次用／给小白？** → [新手入门](docs/新手入门.md)  
 > 里面用白话写了：SWT 是什么、机构／Sponsor／Offer 是什么、小How 能做什么和不能做什么、怎么开口问。Agent 向新手介绍本工具时，优先读这一页。
 
-## 介绍视频
+## 介绍
 
-约 80 秒，看完就知道 HowTo SWT／小How 是干什么的：
-
-<img src="docs/media/howto-swt-intro-preview.gif" alt="HowTo SWT 介绍预览" width="240" />
-
-**推荐（小红书，国内可直接播）：** [「全网首发」赴美带薪 SWT 的个人 AI 助手](https://www.xiaohongshu.com/discovery/item/6b0d1ec3000000002b01c2f8?source=webshare&xhsshare=pc_web&xsec_token=ABXV7BbfT4cjRAAi43RK6W00Xg3Z5J6vfshauha8U85Hw=&xsec_source=pc_share) · @哎哟不想上早八啊
-
-备用：
-- [GitHub 播放器](https://github.com/0x-howard/howto-swt/blob/main/docs/media/howto-swt-intro.mp4)
-- [mp4 直链](https://cdn.jsdelivr.net/gh/0x-howard/howto-swt@main/docs/media/howto-swt-intro.mp4)
+<img src="docs/media/howto-swt-intro-preview.gif" alt="HowTo SWT 介绍" width="240" />
 
 ## 快速开始
 
@@ -111,7 +103,7 @@ npx -y skills add 0x-howard/howto-swt -g --all
 <!-- CHANGELOG_LATEST_START -->
 | 版本 | 更新 |
 |---|---|
-| v1.7.9 | README／新手入门增加 HowTo SWT 介绍视频。 |
+| v1.7.9 | README 增加 HowTo SWT 介绍 GIF。 |
 | v1.7.8 | README 增加新手入门入口；新手入门补全 SWT 白话与小How 能做／不能做。 |
 | v1.7.7 | 六维二工按周边场所五档🌟给分（估）；分析如「周围餐馆较多，有二工机会」。 |
 | v1.7.6 | 缺项目费先问报名机构，再用机构对照表默认值填测算。 |

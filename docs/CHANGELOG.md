@@ -2,8 +2,7 @@
 
 ## v1.7.9
 
-- README 增加介绍视频（封面可点进 `docs/media/howto-swt-intro.mp4`）
-- 新手入门同步视频链接
+- README 用 GIF 介绍 HowTo SWT（`docs/media/howto-swt-intro-preview.gif`）
 
 ## v1.7.8
 
