@@ -1,6 +1,6 @@
 # HowTo SWT
 
-![版本](https://img.shields.io/badge/version-1.7.7-2563EB.svg?style=flat-square) ![语言](https://img.shields.io/badge/语言-中文-16A34A.svg?style=flat-square)
+![版本](https://img.shields.io/badge/version-1.7.8-2563EB.svg?style=flat-square) ![语言](https://img.shields.io/badge/语言-中文-16A34A.svg?style=flat-square)
 
 ## HowTo SWT 是什么
 
@@ -16,6 +16,9 @@ HowTo SWT 是 Howard 为 J-1 Summer Work Travel（SWT）学生制作的中文 AI
 - 安排入境、SSN、换岗和在美生活
 
 作者：Howard · @哎哟不想上早八啊（全平台同名）
+
+> **第一次用／给小白？** → [新手入门](docs/新手入门.md)  
+> 里面用白话写了：SWT 是什么、机构／Sponsor／Offer 是什么、小How 能做什么和不能做什么、怎么开口问。Agent 向新手介绍本工具时，优先读这一页。
 
 ## 快速开始
 
@@ -96,11 +99,11 @@ npx -y skills add 0x-howard/howto-swt -g --all
 <!-- CHANGELOG_LATEST_START -->
 | 版本 | 更新 |
 |---|---|
+| v1.7.8 | README 增加新手入门入口；新手入门补全 SWT 白话与小How 能做／不能做。 |
 | v1.7.7 | 六维二工按周边场所五档🌟给分（估）；分析如「周围餐馆较多，有二工机会」。 |
 | v1.7.6 | 缺项目费先问报名机构，再用机构对照表默认值填测算。 |
 | v1.7.5 | 落地便利先写 SSA 办公室；再联网估岗位到办公室车程，表内排序不当远近。 |
 | v1.7.4 | 岗位测算按字段清单扫缺项：缺几个就几道独立 AskQuestion；已读字段不再复述确认。 |
-| v1.7.3 | 选机构可查公开价／口碑数据表（swt-application）；冲突原样列出。 |
 | v1.7.2 | 看 Offer 时按地址／城市查附近 SSA（同城→ZIP→同州），写入落地便利；非 GPS 里程。 |
 <!-- CHANGELOG_LATEST_END -->
 
@@ -116,10 +119,14 @@ npx -y skills add 0x-howard/howto-swt -g --all
 
 更新只换 HowTo SWT 自己的 7 个 Skill，你装的其他 Skill 和保存的资料都不动
 
-- [新手入门](docs/新手入门.md)
-- [安装说明](docs/INSTALL.md)
-- [数据与隐私](docs/data-and-privacy.md)
-- [提交问题或建议](https://github.com/0x-howard/howto-swt/issues)
-- 作者：Howard · GitHub [`0x-howard`](https://github.com/0x-howard) · @哎哟不想上早八啊（全平台同名）
+| 文档 | 用途 |
+|---|---|
+| [新手入门](docs/新手入门.md) | 小白／第一次用：SWT 术语 + 能做／不能做 + 怎么问 |
+| [安装说明](docs/INSTALL.md) | 安装与排查 |
+| [数据与隐私](docs/data-and-privacy.md) | 发材料前要遮什么 |
+| [完整更新记录](docs/CHANGELOG.md) | 版本细节 |
+| [提交问题或建议](https://github.com/0x-howard/howto-swt/issues) | 反馈 |
+
+作者：Howard · GitHub [`0x-howard`](https://github.com/0x-howard) · @哎哟不想上早八啊（全平台同名）
 
 小How 帮你整理信息、做判断。签证和 Sponsor 的具体要求，请看你收到的文件和官方通知

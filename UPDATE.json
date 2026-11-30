@@ -1,6 +1,6 @@
 {
   "product": "howto-swt",
-  "version": "1.7.7",
-  "notice": "六维二工：联网数周边餐馆／酒店后按五档🌟给供给分（估），分析如「周围餐馆较多，有二工机会」。",
+  "version": "1.7.8",
+  "notice": "README 增加新手入门入口；新手入门补全 SWT 白话与小How 能做／不能做。",
   "details_url": "https://github.com/0x-howard/howto-swt/blob/main/docs/CHANGELOG.md"
 }
