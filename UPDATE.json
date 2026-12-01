@@ -1,6 +1,6 @@
 {
   "product": "howto-swt",
-  "version": "1.7.9",
-  "notice": "README 增加 HowTo SWT 介绍视频入口。",
+  "version": "1.8.0",
+  "notice": "岗位对比新增小镇调研表（画像／生活便利／雇主核查）；可用 decision_focus 突出你的选择重点。",
   "details_url": "https://github.com/0x-howard/howto-swt/blob/main/docs/CHANGELOG.md"
 }

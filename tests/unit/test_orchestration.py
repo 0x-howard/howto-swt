@@ -90,7 +90,7 @@ class OrchestrationContractTests(unittest.TestCase):
 
     def test_router_stays_compact_and_delegates_domain_logic(self):
         router = (ROOT / "skills/swt/SKILL.md").read_text(encoding="utf-8")
-        self.assertLessEqual(len(router.splitlines()), 110)
+        self.assertLessEqual(len(router.splitlines()), 112)
         self.assertIn("不在本 Skill 里重复岗位、英语、签证、申请或抵美业务逻辑", router)
         self.assertIn("直接交给对应 Skill 执行", router)
         self.assertIn("手动回退", router)

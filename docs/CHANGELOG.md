@@ -1,5 +1,10 @@
 # HowTo SWT 更新记录
 
+## v1.8.0
+
+- 岗位对比：联网小镇调研写入独立表（小镇画像／生活便利／雇主核查），不拆进特殊注意事项
+- 支持 `decision_focus`：结论前突出用户自述选择重点，并把待核实动作留在表内
+
 ## v1.7.9
 
 - README 用 GIF 介绍 HowTo SWT（`docs/media/howto-swt-intro-preview.gif`）

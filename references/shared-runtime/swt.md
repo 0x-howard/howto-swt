@@ -2,9 +2,9 @@
 
 <!-- GENERATED FILE: DO NOT EDIT. -->
 <!-- Source: shared/logic-architecture.md, shared/interaction-protocol.md, shared/interaction-contract.md, shared/answer-framework.md, shared/editorial-policy.md, shared/creator-attribution.md, shared/risk-policy.md, shared/evidence-policy.md, shared/state-schema.md, shared/decision-model.md, shared/handoff-contract.md, shared/executor-state-machines.md, shared/visualization-policy.md, shared/persistence-contract.md, shared/routing-policy.md, shared/keyword-triggers.md, shared/stage-model.md -->
-<!-- runtime-version: 1.7.9 -->
+<!-- runtime-version: 1.8.0 -->
 <!-- Regenerate with: python3 scripts/sync_shared.py -->
-<!-- skill: swt; source-sha256: 5189e2e64b8b03549b2122b5f11415a0fefcb507e6e542cd08bdf6ce9b30abbf -->
+<!-- skill: swt; source-sha256: b03ef6a03a53b9f7173607afe5783aa86e121051361953f62bd0af83e1435892 -->
 
 <!-- source: shared/logic-architecture.md -->
 
@@ -233,7 +233,7 @@ These are semantic examples, not copies to paste into five Skill files.
 
 ### `swt-position` 的默认岗位／Offer 概览
 
-完整岗位分析：Offer 已读字段直接用。按字段清单扫缺项，**缺几个就几道独立交互题**；零缺项直接测算。用户确认缺项后再：**加粗一句话结论 → 1. 六维分析 → 2. 回本测算 → 3. 特殊注意事项 → 后续选项（A–D）**。4 份及以上先问赴美核心诉求，收窄后再走缺项确认。未确认缺项时不要输出六维／回本装成已测算。
+完整岗位分析：Offer 已读字段直接用。按字段清单扫缺项，**缺几个就几道独立交互题**；零缺项直接测算。用户确认缺项后再：**加粗一句话结论 → 1. 六维分析（含小镇与雇主核查表） → 2. 回本测算 → 3. 特殊注意事项 → 后续选项（A–D）**。4 份及以上先问赴美核心诉求，收窄后再走缺项确认。未确认缺项时不要输出六维／回本装成已测算。
 
 ## Edit：最后的读者视角检查
 
@@ -262,7 +262,7 @@ These are semantic examples, not copies to paste into five Skill files.
 
 简单问题和紧急指令不强制凑编号；它们仍应通过“一眼知道答案或行动”的检查。必要的高风险限制、来源冲突和未知条件不能因为压缩而消失。
 
-岗位／Offer 首答另用专项 Clarity Gate：开头一句加粗结论；第一部分六维分析只写六维，三列“要素／Offer 数据／分析”；第二部分回本测算只算钱（单 Offer 用每周账加回本进度）；第三部分特殊注意事项收纳六维以外的条款和地点背景；单 Offer 不默认展示收益对比图；结尾保留 A–D。标签用书面语，估算金额标“（估）”，不附加集中式的“口径／核验／预留／审计”说明。用户继续问具体字段时只给该字段的 Detail View。
+岗位／Offer 首答另用专项 Clarity Gate：开头一句加粗结论；第一部分先给六维主表，再用补充表呈现小镇画像、生活便利和雇主核查；第二部分回本测算只算钱（单 Offer 用每周账加回本进度）；第三部分特殊注意事项补充前文未交代的条款或后果；单 Offer 不默认展示收益对比图；结尾保留 A–D。标签用书面语，估算金额标“（估）”，不附加集中式的“口径／核验／预留／审计”说明。用户继续问具体字段时只给该字段的 Detail View。
 
 ## 语言编辑
 

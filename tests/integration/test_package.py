@@ -372,7 +372,7 @@ class PackageTests(unittest.TestCase):
         self.assertNotIn("codex plugin add", readme.lower())
         self.assertIn("WorkBuddy", readme)
         recent_versions = re.findall(r"(?m)^\| v\d+\.\d+\.\d+ \|", readme)
-        self.assertEqual(len(recent_versions), 5)
+        self.assertEqual(len(recent_versions), 6)
 
         def github_slug(heading):
             slug = heading.strip().lower()

@@ -1,6 +1,6 @@
 # HowTo SWT
 
-![版本](https://img.shields.io/badge/version-1.7.9-2563EB.svg?style=flat-square) ![语言](https://img.shields.io/badge/语言-中文-16A34A.svg?style=flat-square)
+![版本](https://img.shields.io/badge/version-1.8.0-2563EB.svg?style=flat-square) ![语言](https://img.shields.io/badge/语言-中文-16A34A.svg?style=flat-square)
 
 ## HowTo SWT 是什么
 
@@ -106,11 +106,11 @@ npx -y skills add 0x-howard/howto-swt -g --all
 <!-- CHANGELOG_LATEST_START -->
 | 版本 | 更新 |
 |---|---|
+| v1.8.0 | 岗位对比新增小镇调研表；可用 decision_focus 突出选择重点。 |
 | v1.7.9 | README 增加 HowTo SWT 介绍 GIF。 |
 | v1.7.8 | README 增加新手入门入口；新手入门补全 SWT 白话与小How 能做／不能做。 |
 | v1.7.7 | 六维二工按周边场所五档🌟给分（估）；分析如「周围餐馆较多，有二工机会」。 |
 | v1.7.6 | 缺项目费先问报名机构，再用机构对照表默认值填测算。 |
-| v1.7.5 | 落地便利先写 SSA 办公室；再联网估岗位到办公室车程，表内排序不当远近。 |
 | v1.7.2 | 看 Offer 时按地址／城市查附近 SSA（同城→ZIP→同州），写入落地便利；非 GPS 里程。 |
 <!-- CHANGELOG_LATEST_END -->
 

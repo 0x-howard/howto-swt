@@ -42,11 +42,47 @@ class StudentOutputContractTests(unittest.TestCase):
         self.assertIn('| 项目 | 每周 | 13 周合计 |', text)
         self.assertIn('回本进度：', text)
         self.assertNotIn('岗位收益对比', text)
+        self.assertIn('### 小镇与雇主核查', text)
+        self.assertIn('| 雇主核查 | 暂无已核实资料 |', text)
         self.assertIn('## 3. 特殊注意事项', text)
         self.assertIn('## 4. 后续选项', text)
         self.assertTrue(text.endswith('回复字母或直接提问。'))
         for forbidden in ('口径：', '核验口径', '税费规划预留', '要注意', '问我就展开', '关键因素'):
             self.assertNotIn(forbidden, text)
+
+    def test_town_research_is_kept_in_one_table_per_comparison(self):
+        first, second = offer("Hotel A"), offer("Hotel B")
+        first["town_research"] = {"profile": "夏季音乐节", "employer_reviews": "4.1 分（顾客评价）"}
+        first["details"] = {**full_details(), "amenities": ["超市", "洗衣房"]}
+        first["cautions"] = {"抵达路线": "提前预约机场接送", "培训安排": "首周培训"}
+        second["town_research"] = {"employer_reviews": "4.2 分（顾客评价）"}
+        text = format_position_overview(calculate_position_overview(with_confirm({
+            "offers": [first, second], "missing_confirmed": True,
+        })))
+        before, research_onward = text.split("### 小镇与雇主核查")
+        table, payback_onward = research_onward.split("## 2. 回本测算")
+        _, cautions = payback_onward.split("## 3. 特殊注意事项")
+        self.assertIn("## 1. 六维分析", before)
+        self.assertIn("| 项目 | Hotel A | Hotel B |", table)
+        self.assertIn("| 小镇画像 | 夏季音乐节 | 暂无已核实资料 |", table)
+        self.assertIn("| 雇主核查 | 4.1 分（顾客评价） | 4.2 分（顾客评价） |", table)
+        for detail in ("超市、洗衣房", "提前预约机场接送"):
+            self.assertIn(detail, table)
+            self.assertNotIn(detail, cautions)
+        self.assertIn("首周培训", cautions)
+
+    def test_stated_priority_leads_and_verification_action_stays_in_the_table(self):
+        item = offer("Hotel A")
+        focus = "你没有车，这份岗位是否合适取决于晚班后的返程安排"
+        action = "下一步：问雇主晚班几点结束，有没有回宿舍的接送"
+        item["town_research"] = {"amenities": f"从宿舍骑车到岗约 40 分钟。{action}。"}
+        text = format_position_overview(calculate_position_overview(with_confirm({
+            "core_goal": "convenience", "decision_focus": focus, "offers": [item],
+        })))
+        self.assertTrue(text.startswith(f"**{focus}，项目费 $3,300"))
+        self.assertIn("预计可以回本", text.splitlines()[0])
+        self.assertIn(f"| 生活便利 | 从宿舍骑车到岗约 40 分钟。{action}。 |", text)
+        self.assertEqual(text.count(action), 1)
 
     def test_two_offers_show_roi(self):
         text = format_position_overview(calculate_position_overview(with_confirm({"offers": [offer('A'), offer('B', 18)]})))

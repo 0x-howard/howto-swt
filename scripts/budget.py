@@ -538,6 +538,22 @@ def _overview_tax(raw: dict[str, Any], gross: Decimal, state: str | None, defaul
     }
 
 
+TOWN_RESEARCH_ROWS = (
+    ("profile", "小镇画像"),
+    ("amenities", "生活便利"),
+    ("employer_reviews", "雇主核查"),
+)
+TOWN_CAUTION_TOPICS = {
+    "小镇画像": "profile",
+    "地域特色": "profile",
+    "生活便利": "amenities",
+    "生活配套": "amenities",
+    "抵达路线": "amenities",
+    "雇主核查": "employer_reviews",
+    "Google 评价": "employer_reviews",
+}
+
+
 def _overview_offer(raw: dict[str, Any], top: dict[str, Any], defaults: dict[str, Any], index: int) -> dict[str, Any]:
     path = f"input.offers[{index}]"
     allowed = {
@@ -546,6 +562,7 @@ def _overview_offer(raw: dict[str, Any], top: dict[str, Any], defaults: dict[str
         "offer_start_date", "offer_end_date", "work_weeks", "stay_weeks", "rent_usd_per_week",
         "food_usd_per_week", "transport_usd_per_week", "other_weekly_usd", "other_fixed_usd",
         "project_cost_cny", "project_cost_usd", "tax", "second_job_note", "landing_note", "cautions", "details",
+        "town_research",
     }
     _exact_keys(raw, allowed, {"wage_usd_per_hour"}, path)
     if "hours_per_week" not in raw and "expected_hours" not in raw:
@@ -657,6 +674,12 @@ def _overview_offer(raw: dict[str, Any], top: dict[str, Any], defaults: dict[str
     cautions = raw.get("cautions", {})
     if not isinstance(cautions, dict) or any(not isinstance(k, str) or not isinstance(v, str) for k, v in cautions.items()):
         raise ValueError(f"{path}.cautions: requires an object of topic-to-text strings")
+    town_research = raw.get("town_research", {})
+    if not isinstance(town_research, dict):
+        raise ValueError(f"{path}.town_research: requires an object")
+    _exact_keys(town_research, {key for key, _ in TOWN_RESEARCH_ROWS}, set(), f"{path}.town_research")
+    if any(not isinstance(value, str) or not value.strip() for value in town_research.values()):
+        raise ValueError(f"{path}.town_research: each entry requires nonempty text")
     for key in ("second_job_note", "landing_note"):
         if key in raw and not isinstance(raw[key], str):
             raise ValueError(f"{path}.{key}: requires text")
@@ -702,7 +725,7 @@ def _overview_offer(raw: dict[str, Any], top: dict[str, Any], defaults: dict[str
         "fx_cny_per_usd": str(fx) if fx is not None else None, "cautions": cautions,
         "start_date": raw.get("start_date") or raw.get("offer_start_date"),
         "end_date": raw.get("end_date") or raw.get("offer_end_date"),
-        "details": details,
+        "details": details, "town_research": town_research,
         "state_reference": {key: value for key, value in profile.items()
                             if key in STATE_REFERENCE_KEYS and isinstance(value, str) and "暂无可靠数据" not in value},
     }
@@ -1021,7 +1044,8 @@ def calculate_position_overview(data: dict[str, Any]) -> dict[str, Any]:
     _exact_keys(
         data, {"mode", "offers", "fx_cny_per_usd", "fx_source", "fx_quote_date", "project_cost_cny", "project_cost_usd", "tax",
                "agency", "agency_name",
-               "comparison_hours", "core_goal", "selected_offer_ids", "missing_confirmed", "assumptions_confirmed"},
+               "comparison_hours", "core_goal", "decision_focus", "selected_offer_ids", "missing_confirmed",
+               "assumptions_confirmed"},
         {"offers"}, "input",
     )
     if data.get("mode", "position_overview") != "position_overview":
@@ -1031,6 +1055,10 @@ def calculate_position_overview(data: dict[str, Any]) -> dict[str, Any]:
     for key in ("fx_source", "fx_quote_date"):
         if key in data and (not isinstance(data[key], str) or not data[key].strip()):
             raise ValueError(f"input.{key}: requires nonempty text")
+    if "decision_focus" in data:
+        focus = data["decision_focus"]
+        if not isinstance(focus, str) or not focus.strip() or len(focus.splitlines()) != 1:
+            raise ValueError("input.decision_focus: requires one line of nonempty text")
     if "fx_quote_date" in data:
         try:
             date.fromisoformat(data["fx_quote_date"])
@@ -1098,6 +1126,7 @@ def calculate_position_overview(data: dict[str, Any]) -> dict[str, Any]:
         "comparison_order": [item["id"] for item in (sorted(offers, key=lambda item: Decimal(item["final_project_surplus_usd"]), reverse=True) if all(item["final_project_surplus_usd"] is not None for item in offers) else offers)],
         "comparison_complete": all(item["final_project_surplus_usd"] is not None for item in offers),
         "core_goal": goal,
+        "decision_focus": working.get("decision_focus"),
         "fx_source": working.get("fx_source"), "fx_quote_date": working.get("fx_quote_date"),
         "offer_return_analysis": calculate_offer_return_analysis(offers, working.get("comparison_hours")),
     }
@@ -1185,7 +1214,8 @@ def _narrow_offers(data: dict[str, Any], offers: list[dict[str, Any]], defaults:
     base = {"mode": "position_overview", "assumptions_version": defaults["version"], "offers": offers,
             "comparison_order": [item["id"] for item in offers],
             "comparison_complete": all(item["final_project_surplus_usd"] is not None for item in offers),
-            "core_goal": goal, "fx_source": data.get("fx_source"), "fx_quote_date": data.get("fx_quote_date"),
+            "core_goal": goal, "decision_focus": data.get("decision_focus"),
+            "fx_source": data.get("fx_source"), "fx_quote_date": data.get("fx_quote_date"),
             "offer_return_analysis": calculate_offer_return_analysis(offers, data.get("comparison_hours"))}
     selected = data.get("selected_offer_ids")
     if selected is not None:
@@ -1634,7 +1664,7 @@ def _row_comparison(offers: list[dict[str, Any]], row: str) -> str:
 GOAL_ROWS = {
     "money": ("时薪", "工时", "税费", "周租"),
     "convenience": ("押金", "周租", "交通费"),
-    "experience": ("距大城市", "上班天数"),
+    "experience": ("上班天数",),
     "english": ("面向顾客",),
 }
 
@@ -1647,13 +1677,6 @@ def _goal_comparisons(offers: list[dict[str, Any]], goal: str | None) -> list[tu
         return [item for item, _ in pairs], [value for _, value in pairs]
 
     if goal == "experience":
-        group, hours = having("nearest_city_hours")
-        hours = [Decimal(str(value)) for value in hours]
-        if len(group) >= 2 and len(set(hours)) > 1:
-            index = hours.index(min(hours))
-            city = group[index]["details"].get("nearest_city", "大城市")
-            word = "更近" if len(group) == 2 else "最近"
-            lines.append(("距大城市", f"{group[index]['label']} {word}，距 {city}{' ' if city[-1:].isascii() else ''}约 {_short_decimal(hours[index])} 小时"))
         group, days = having("days_per_week")
         if len(group) >= 2:
             gap = _leader(group, [Decimal(str(value)) for value in days], higher=False, verb="每周少上", unit="天")
@@ -1712,11 +1735,8 @@ def _special_notes(item: dict[str, Any], goal: str | None = None) -> list[tuple[
         housing.append("到岗时签住房合同")
     if housing:
         notes.append(("住房合同与押金" if details.get("housing_contract") else "住房", "；".join(housing) + "。"))
-    for key, title in (("dress_code", "着装自备"), ("arrival", "抵达路线")):
-        if details.get(key):
-            notes.append((title, details[key]))
-    if details.get("amenities"):
-        notes.append(("生活配套", f"住处附近步行可达{'、'.join(details['amenities'])}。"))
+    if details.get("dress_code"):
+        notes.append(("着装自备", details["dress_code"]))
     english = []
     if "customer_facing" in details:
         english.append("岗位面向顾客，日常用英语沟通" if details["customer_facing"] else "岗位以后台工作为主，与顾客交流较少")
@@ -1729,11 +1749,6 @@ def _special_notes(item: dict[str, Any], goal: str | None = None) -> list[tuple[
     if details.get("cultural_activities"):
         notes.append(("文化交流", details["cultural_activities"]))
     travel = []
-    if details.get("nearest_city"):
-        city = details["nearest_city"]
-        gap = " " if city[-1:].isascii() else ""
-        travel.append(f"距 {city}" + (f"{gap}约 {_short_decimal(Decimal(str(details['nearest_city_hours'])))} 小时"
-                                       if "nearest_city_hours" in details else ""))
     if "days_per_week" in details:
         travel.append(f"每周上班约 {_short_decimal(Decimal(str(details['days_per_week'])))} 天")
     if goal == "experience" and item.get("end_date"):
@@ -1744,19 +1759,44 @@ def _special_notes(item: dict[str, Any], goal: str | None = None) -> list[tuple[
     market = _market_note(item)
     if market:
         notes.append(("SWT 地点背景", market))
-    if details.get("area"):
-        notes.append(("地域特色", details["area"]))
-    notes.extend((topic, detail) for topic, detail in item["cautions"].items() if detail)
+    notes.extend((topic, detail) for topic, detail in item["cautions"].items()
+                 if detail and topic not in TOWN_CAUTION_TOPICS)
     first = GOAL_TOPICS.get(goal or "", ())
     return sorted(notes, key=lambda note: first.index(note[0]) if note[0] in first else len(first))
 
 
 GOAL_TOPICS = {
     "money": ("SSN 与开工", "培训期工时", "小费", "二工审批"),
-    "convenience": ("住房合同与押金", "住房", "SSN 与开工", "抵达路线", "生活配套", "SWT 地点背景"),
-    "experience": ("周边与出行", "地域特色", "排班", "排班与门店"),
+    "convenience": ("住房合同与押金", "住房", "SSN 与开工", "SWT 地点背景"),
+    "experience": ("周边与出行", "排班", "排班与门店"),
     "english": ("工作英语环境", "文化交流", "SWT 地点背景"),
 }
+
+
+def _town_research_cells(item: dict[str, Any]) -> dict[str, str]:
+    details = item.get("details", {})
+    research = item.get("town_research", {})
+    cells = {key: [] for key, _ in TOWN_RESEARCH_ROWS}
+    if details.get("area") and "profile" not in research:
+        cells["profile"].append(f"Offer 所述：{details['area']}")
+    if details.get("amenities"):
+        cells["amenities"].append(f"Offer 所述住处附近步行可达{'、'.join(details['amenities'])}。")
+    if details.get("arrival"):
+        cells["amenities"].append(f"Offer 抵达说明：{details['arrival']}")
+    if details.get("nearest_city"):
+        city = details["nearest_city"]
+        distance = (f"约 {_short_decimal(Decimal(str(details['nearest_city_hours'])))} 小时"
+                    if "nearest_city_hours" in details else "")
+        cells["amenities"].append(f"Offer 所述邻近城市：{city}{f'（{distance}）' if distance else ''}。")
+    for topic, value in item["cautions"].items():
+        if value and topic in TOWN_CAUTION_TOPICS:
+            cells[TOWN_CAUTION_TOPICS[topic]].append(value)
+    for key, value in research.items():
+        cells[key].append(value)
+    return {
+        key: " ".join(" ".join(dict.fromkeys(values)).splitlines()).replace("|", r"\|") or "暂无已核实资料"
+        for key, values in cells.items()
+    }
 
 
 def _market_note(item: dict[str, Any]) -> str:
@@ -1811,20 +1851,22 @@ def _minimum_hours_final(result: dict[str, Any], item: dict[str, Any]) -> tuple[
 def _conclusion(result: dict[str, Any]) -> str:
     offers = result["offers"]
     best = next(item for item in offers if item["id"] == result["comparison_order"][0])
+    focus = (result.get("decision_focus") or "").strip().rstrip("。！？.!?，,；;")
+    focus = f"{focus}，" if focus else ""
     if len(offers) == 1:
         item = best
         hours = (f"每周保证 {_short_decimal(item['hours_per_week'])} 小时" if item["hours_range"]["status"] == "guaranteed"
                  else f"平均每周 {_short_decimal(item['hours_per_week'])} 小时")
         basis = f"按 {_cents_usd(item['wage_usd_per_hour'])}/h、{hours}计算，在美净剩约 {_whole_usd(item['estimated_us_net_usd'])}"
         if item["final_project_surplus_usd"] is None:
-            return f"**{basis}；缺少汇率，最终结余暂无法计算。**"
+            return f"**{focus}{basis}；缺少汇率，最终结余暂无法计算。**"
         final = Decimal(item["final_project_surplus_usd"])
         cny = f"（约 {_whole_cny(final * Decimal(item['fx_cny_per_usd']))}）" if item["fx_cny_per_usd"] is not None else ""
         project = f"¥{Decimal(item['project_cost_cny']):,.0f}" if item["project_cost_cny"] is not None else _whole_usd(item["project_cost_usd"])
         lead = f"假设项目费 {project}" if item["cost_sources"]["project_cost"] == "global_estimate" else f"项目费 {project}"
         verdict = "预计可以回本" if final >= ZERO else "单靠本岗位无法回本"
-        return f"**{lead}，{basis}，最终预计结余约 {_whole_usd(final)}{cny}，{verdict}。**"
-    fit = _goal_fit(result)
+        return f"**{focus}{lead}，{basis}，最终预计结余约 {_whole_usd(final)}{cny}，{verdict}。**"
+    fit = focus or _goal_fit(result)
     if not result["comparison_complete"]:
         return f"**{fit}按在美净剩，{best['label']} 最高（约 {_whole_usd(best['estimated_us_net_usd'])}）；缺少汇率，最终结余暂无法计算。**"
     others = "，".join(f"{item['label']} 约 {_whole_usd(item['final_project_surplus_usd'])}"
@@ -1918,6 +1960,17 @@ def format_position_overview(result: dict[str, Any]) -> str:
     else:
         lines.extend(["| 要素 | Offer 数据 | 分析 |", "|---|---|---|"])
         lines.extend(f"| {name} | {data} | {note} |" for name, data, note in dimensions(offers[0]))
+
+    research_columns = [item["label"] if many else "核查结果" for item in offers]
+    lines.extend([
+        "", "### 小镇与雇主核查", "",
+        "| 项目 | " + " | ".join(research_columns) + " |",
+        "|---|" + "---|" * len(offers),
+    ])
+    research_cells = [_town_research_cells(item) for item in offers]
+    for key, label in TOWN_RESEARCH_ROWS:
+        values = [cells[key] for cells in research_cells]
+        lines.append(f"| {label} | " + " | ".join(values) + " |")
 
     section += 1
     lines.extend(["", f"## {section}. 回本测算", ""])

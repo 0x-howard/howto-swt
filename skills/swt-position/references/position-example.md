@@ -47,13 +47,13 @@ Offer 上确实没写的，回复「没写」，我按估算继续。
 1. 没问题，按上表测算  
 2. 我要改  
 
-用户回 `1` 或只改估的项后，输入加 `"assumptions_confirmed": true`：
+用户确认估算并说明自己没车后，传入确认结果和与通勤相关的决定条件：
 
 ```json
-{"mode":"position_overview","assumptions_confirmed":true,"fx_cny_per_usd":6.8,"fx_source":"人民币中间价 6.7191","fx_quote_date":"2026-11-11","offers":[{"id":"meredith","label":"Meredith Dunkin","city":"Meredith","state":"NH","wage_usd_per_hour":14.5,"hours_per_week":32,"rent_usd_per_week":100,"details":{"sponsor":"CHI","tips":true,"meals":"free_at_work","housing_utilities_included":true,"housing_deducted_from_pay":true,"housing_furnished_kitchen":true,"housing_deposit_usd":0,"housing_people_per_room":"2–4","housing_contract":true,"commute_bike_minutes":40,"commute_drive_minutes":12,"employer_transport":"assist","second_job_allowed":true,"ssn_required_before_work":true,"ssn_employer_assist":true,"ssn_office":"Concord, NH","ssn_office_miles":30,"start":"尽快","training_reduced_hours":true,"open_availability":true,"multiple_locations":3,"dress_code":"自备防滑鞋、蓝色牛仔裤，以及纯黑或纯白的有领 Polo 衫。","arrival":"从波士顿 Logan 机场坐 Concord Coach 大巴到 Meredith，约 2 小时；提前告知雇主到达时间，可能安排车站接人；深夜到达需自订旅舍，每晚 $50 起。","area":"位于新罕布什尔湖区（Lake Winnipesaukee 一带），靠近白山，适合户外活动。","nearest_city":"Boston","nearest_city_hours":2,"customer_facing":true,"english_level":"Intermediate","amenities":["超市","洗衣房"],"cultural_activities":"雇主每年办员工 BBQ。"},"offer_start_date":"2026-06-01","offer_end_date":"2026-08-31"}]}
+{"mode":"position_overview","assumptions_confirmed":true,"core_goal":"convenience","decision_focus":"你没有车，这份岗位是否合适取决于晚班后的返程安排","fx_cny_per_usd":6.8,"fx_source":"人民币中间价 6.7191","fx_quote_date":"2026-11-11","offers":[{"id":"meredith","label":"Meredith Dunkin","city":"Meredith","state":"NH","wage_usd_per_hour":14.5,"hours_per_week":32,"rent_usd_per_week":100,"town_research":{"amenities":"晚班返程安排待确认。下一步：问雇主晚班几点结束，有没有回宿舍的接送。"},"details":{"sponsor":"CHI","tips":true,"meals":"free_at_work","housing_utilities_included":true,"housing_deducted_from_pay":true,"housing_furnished_kitchen":true,"housing_deposit_usd":0,"housing_people_per_room":"2–4","housing_contract":true,"commute_bike_minutes":40,"commute_drive_minutes":12,"employer_transport":"assist","second_job_allowed":true,"ssn_required_before_work":true,"ssn_employer_assist":true,"ssn_office":"Concord, NH","ssn_office_miles":30,"start":"尽快","training_reduced_hours":true,"open_availability":true,"multiple_locations":3,"dress_code":"自备防滑鞋、蓝色牛仔裤，以及纯黑或纯白的有领 Polo 衫。","arrival":"从波士顿 Logan 机场坐 Concord Coach 大巴到 Meredith，约 2 小时；提前告知雇主到达时间，可能安排车站接人；深夜到达需自订旅舍，每晚 $50 起。","area":"位于新罕布什尔湖区（Lake Winnipesaukee 一带），靠近白山，适合户外活动。","nearest_city":"Boston","nearest_city_hours":2,"customer_facing":true,"english_level":"Intermediate","amenities":["超市","洗衣房"],"cultural_activities":"雇主每年办员工 BBQ。"},"offer_start_date":"2026-06-01","offer_end_date":"2026-08-31"}]}
 ```
 
-**假设项目费 ¥25,000，按 $14.50/h、平均每周 32 小时计算，在美净剩约 $3,057，最终预计结余约 −$619（约 −¥4,212），单靠本岗位无法回本。**
+**你没有车，这份岗位是否合适取决于晚班后的返程安排，假设项目费 ¥25,000，按 $14.50/h、平均每周 32 小时计算，在美净剩约 $3,057，最终预计结余约 −$619（约 −¥4,212），单靠本岗位无法回本。**
 
 ## 1. 六维分析
 
@@ -65,6 +65,14 @@ Offer 上确实没写的，回复「没写」，我按估算继续。
 | 交通 | $20/周（估） | 住处到岗骑车约 40 分钟，开车约 12 分钟；雇主协助安排交通；公共交通很弱 |
 | 二工 | 可以（需 CHI 批准） | 二工收入不计入回本 |
 | 落地便利 | 需先有 SSN 才能开工；雇主协助办理 | 最近的 SSA 在 Concord, NH（约 30 英里）；到岗时间：尽快 |
+
+### 小镇与雇主核查
+
+| 项目 | 核查结果 |
+|---|---|
+| 小镇画像 | Offer 所述：新罕布什尔湖区，靠近白山，适合户外活动。 |
+| 生活便利 | Offer 所述住处附近步行可达超市、洗衣房。自波士顿 Logan 机场可乘大巴到 Meredith，雇主称可能提供车站接送。下一步：问雇主晚班几点结束，有没有回宿舍的接送。 |
+| 雇主核查 | 若工作地点是 55 NH-25，第三方转载的 Google 顾客评分为 4.1/5（2026-12-01 查询，两个来源分别显示 359 和 366 条）。[Restaurant Guru](https://restaurantguru.com/Dunkin-Meredith) · [Wanderlog](https://wanderlog.com/place/details/2894728/dunkin) |
 
 ## 2. 回本测算
 
@@ -93,13 +101,9 @@ Offer 上确实没写的，回复「没写」，我按估算继续。
 - **二工审批**：须先取得 CHI 书面批准才能开始，且不得影响一工工时。
 - **住房合同与押金**：不收押金；2–4 人一间；到岗时签住房合同。
 - **着装自备**：自备防滑鞋、蓝色牛仔裤，以及纯黑或纯白的有领 Polo 衫。
-- **抵达路线**：从波士顿 Logan 机场坐 Concord Coach 大巴到 Meredith，约 2 小时；提前告知雇主到达时间，可能安排车站接人；深夜到达需自订旅舍，每晚 $50 起。
-- **生活配套**：住处附近步行可达超市、洗衣房。
 - **工作英语环境**：岗位面向顾客，日常用英语沟通；雇主要求英语 Intermediate。
 - **文化交流**：雇主每年办员工 BBQ。
-- **周边与出行**：距 Boston 约 2 小时。
 - **SWT 地点背景**：BridgeUSA SWT 地图上，Meredith 的参与者计数为 69（全国城市第 256 位）；NH 共 2,421（全国第 15 位）；当地没有官方 Community Support Group。计数不等同于年度去重人数。
-- **地域特色**：位于新罕布什尔湖区（Lake Winnipesaukee 一带），靠近白山，适合户外活动。
 
 ## 4. 后续选项
 
@@ -145,6 +149,14 @@ D. 判断是否值得选择
 | 落地便利 | SSN | 需先有 SSN 才能开工；雇主协助办理 | 可先开工，再办 SSN |
 |  | SSA 办公室 | Concord, NH（约 30 英里） | — |
 |  | 到岗时间 | 尽快 | DS-2019 起始日后 1 周内 |
+
+### 小镇与雇主核查
+
+| 项目 | Meredith Dunkin | North Myrtle Beach |
+|---|---|---|
+| 小镇画像 | Offer 所述：新罕布什尔湖区，靠近白山，适合户外活动。 | 暂无已核实资料 |
+| 生活便利 | Offer 所述住处附近步行可达超市、洗衣房。自波士顿 Logan 机场可乘大巴到 Meredith，向雇主确认接站。 | 暂无已核实资料 |
+| 雇主核查 | 若工作地点是 55 NH-25，第三方转载的 Google 顾客评分为 4.1/5（2026-12-01 查询，两个来源分别显示 359 和 366 条）。[Restaurant Guru](https://restaurantguru.com/Dunkin-Meredith) · [Wanderlog](https://wanderlog.com/place/details/2894728/dunkin) | 暂无已核实资料 |
 
 ## 2. 回本测算
 
@@ -196,13 +208,9 @@ xychart-beta
 - **排班与门店**：须接受夜班、周末和节假日排班；雇主有 3 家门店，到岗后可能调整工作地点。
 - **住房合同与押金**：不收押金；2–4 人一间；到岗时签住房合同。
 - **着装自备**：自备防滑鞋、蓝色牛仔裤，以及纯黑或纯白的有领 Polo 衫。
-- **抵达路线**：从波士顿 Logan 机场坐 Concord Coach 大巴到 Meredith，约 2 小时；提前告知雇主到达时间，可能安排车站接人；深夜到达需自订旅舍，每晚 $50 起。
-- **生活配套**：住处附近步行可达超市、洗衣房。
 - **工作英语环境**：岗位面向顾客，日常用英语沟通；雇主要求英语 Intermediate。
 - **文化交流**：雇主每年办员工 BBQ。
-- **周边与出行**：距 Boston 约 2 小时。
 - **SWT 地点背景**：BridgeUSA SWT 地图上，Meredith 的参与者计数为 69（全国城市第 256 位）；NH 共 2,421（全国第 15 位）；当地没有官方 Community Support Group。计数不等同于年度去重人数。
-- **地域特色**：位于新罕布什尔湖区（Lake Winnipesaukee 一带），靠近白山，适合户外活动。
 
 **North Myrtle Beach**
 
