@@ -1,0 +1,60 @@
+HowTo SWT Source-Available License
+Copyright (c) 2025–2026 Howard（@哎哟不想上早八啊 / GitHub 0x-howard）
+
+====================================================================
+中文摘要（以英文正文为准）
+====================================================================
+
+本仓库（含全部 Skill、脚本、参考资料与知识数据）版权归 Howard 所有。
+
+允许：
+- 个人学习与非商业自用；
+- 按官方安装方式安装到自己的 Agent 中使用；
+- 在保留作者署名与本许可证的前提下，非商业分享原始仓库链接。
+
+禁止（未经书面授权）：
+- 商用：出售、收费分发、作为付费会员／课程／咨询交付物附送；
+- 换壳：删改品牌／署名后，以其他产品名、Skill 名或作者身份再发布；
+- 剥离资料：单独抽出攻略、网点表、机构价、州指南等数据用于其他商业产品；
+- 移除或篡改版权声明、作者署名与本许可证。
+
+官方来源：https://github.com/0x-howard/howto-swt
+网站：https://howtocross.com/
+
+本许可证不构成移民、法律或签证意见。官方规则与费用以各出具方当期文件为准。
+
+====================================================================
+English (controlling text)
+====================================================================
+
+Permission is hereby granted, free of charge, to any person obtaining a
+copy of this software and associated documentation files (the "Materials"),
+to use the Materials for personal, non-commercial purposes, including
+installing them into Agents for the licensee's own use, subject to the
+following conditions:
+
+1. Attribution. You must retain this copyright notice, this license text,
+   and the HowTo SWT / “小How” / Howard attribution in all copies or
+   substantial portions of the Materials.
+
+2. No commercial use. You may not sell, rent, sublicense, or otherwise
+   commercially exploit the Materials, or distribute them as part of a
+   paid product, course, membership, consulting package, or white-label
+   service, without prior written permission from the copyright holder.
+
+3. No reskinning. You may not republish the Materials (in whole or in
+   substantial part) under a different product name, Skill name, brand,
+   or author identity, or after removing or altering attribution.
+
+4. No data stripping for commercial products. You may not extract
+   knowledge bases, guides, office indexes, agency price tables, state
+   guides, or similar curated datasets from the Materials for use in
+   another commercial product without prior written permission.
+
+5. No warranty. THE MATERIALS ARE PROVIDED "AS IS", WITHOUT WARRANTY OF
+   ANY KIND. THE COPYRIGHT HOLDER IS NOT LIABLE FOR ANY CLAIM, DAMAGES,
+   OR OTHER LIABILITY ARISING FROM USE OF THE MATERIALS. The Materials
+   are not legal, immigration, or visa advice.
+
+For commercial licensing or partnership inquiries, contact the author via
+https://howtocross.com/ or the GitHub profile 0x-howard.

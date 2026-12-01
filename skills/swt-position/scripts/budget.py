@@ -390,7 +390,7 @@ DETAIL_TYPES: dict[str, tuple[type, ...]] = {
     "commute_drive_minutes": (int, float), "employer_transport": (str,), "second_job_allowed": (bool,),
     "second_job_supply_stars": (int,), "second_job_supply_display": (str,), "second_job_supply_analysis_zh": (str,),
     "ssn_required_before_work": (bool,), "ssn_employer_assist": (bool,), "ssn_office": (str,),
-    "ssn_office_miles": (int, float), "start": (str,), "training_reduced_hours": (bool,),
+    "ssn_office_miles": (int, float), "state_id_office": (str,), "start": (str,), "training_reduced_hours": (bool,),
     "open_availability": (bool,), "multiple_locations": (int,), "dress_code": (str,), "arrival": (str,), "area": (str,),
     "days_per_week": (int, float), "nearest_city": (str,), "nearest_city_hours": (int, float), "amenities": (list,),
     "customer_facing": (bool,), "english_level": (str,), "cultural_activities": (str,), "roommates_international": (bool,),
@@ -1556,6 +1556,7 @@ def _dimension_analysis(item: dict[str, Any]) -> dict[str, str]:
         "落地便利": "；".join(x for x in (
             (f"最近的 SSA 在 {details['ssn_office']}" + (f"（约 {_short_decimal(Decimal(str(details['ssn_office_miles'])))} 英里）"
                                                        if "ssn_office_miles" in details else "")) if "ssn_office" in details else "",
+            f"办州 ID：{details['state_id_office']}" if details.get("state_id_office") else "",
             f"到岗时间：{details['start']}" if "start" in details else "") if x),
     }
 
@@ -1581,7 +1582,7 @@ COMPARE_ROWS = (
     ("生活成本", "餐饮"), ("生活成本", "其他开销"), ("生活成本", "餐食福利"), ("生活成本", "州级开销"), ("生活成本", "销售税"),
     ("交通", "交通费"), ("交通", "通勤"), ("交通", "交通安排"), ("交通", "公共交通"),
     ("二工", "二工"),
-    ("落地便利", "SSN"), ("落地便利", "SSA 办公室"), ("落地便利", "到岗时间"),
+    ("落地便利", "SSN"), ("落地便利", "SSA 办公室"), ("落地便利", "办州 ID"), ("落地便利", "到岗时间"),
 )
 
 
@@ -1636,6 +1637,7 @@ def _offer_facts(item: dict[str, Any]) -> dict[str, str]:
         "SSN": item["landing"],
         "SSA 办公室": (details.get("ssn_office", "") + (f"（约 {_short_decimal(Decimal(str(details['ssn_office_miles'])))} 英里）"
                                                      if "ssn_office_miles" in details else "")),
+        "办州 ID": details.get("state_id_office", ""),
         "到岗时间": details.get("start", ""),
     }
 

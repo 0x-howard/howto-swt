@@ -43,6 +43,7 @@ SOURCES_BY_SKILL = {
 DOMAIN_REFERENCES_BY_SKILL = {
     "swt": (
         "interaction-adapters.md",
+        "j1-handbook-index.md",
         "swt-basics.md",
         "season-timeline-2027.md",
         "money-overview.md",
@@ -67,6 +68,7 @@ DOMAIN_REFERENCES_BY_SKILL = {
         "default-assumptions.json",
         "money-overview.md",
         "arrival-ssn.md",
+        "state-id-offices.md",
     ),
     "swt-english": (
         "english-practice.md", "english-assessment.md", "english-rubric.md",
@@ -79,6 +81,7 @@ DOMAIN_REFERENCES_BY_SKILL = {
         "travel-estimate.json",
         "travel-estimate-sources.md",
         "arrival-documents.md",
+        "state-id-offices.md",
         "arrival-phone.md",
         "arrival-bank.md",
         "arrival-ssn.md",

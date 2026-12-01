@@ -1,6 +1,6 @@
 ---
 name: swt-arrival
-description: 处理 J-1 SWT 出发前和到美国后的事：机票、入境和 I-94、SEVIS 报到、SSN、保险、Sponsor 要求、换岗、二工审批、在美生活和项目结束；以及在美办驾照和州 ID、J1 转 F1、选美国电话卡和回国保号、开银行卡拿开户奖励、办信用卡拿开卡奖励、开美股券商账户。用户准备出发、已经在美国，或问驾照、州 ID、转 F1、电话卡、银行卡、信用卡，包括“附近有没有银行羊毛”“信用卡羊毛”“电话卡羊毛”时使用；小How／/swt +「机票｜行前｜入境｜I-94｜SSN｜电话卡｜银行卡」等关键词强制进入本 Skill。遇到人身安全或紧急医疗问题优先处理。
+description: 处理 J-1 SWT 出发前和到美国后的事：机票、入境和 I-94、SEVIS 报到、SSN、保险、Sponsor 要求、换岗、二工审批、在美生活和项目结束；以及在美办驾照和州 ID、J1 转 F1、选美国电话卡和回国保号、开银行卡拿开户奖励、办信用卡拿开卡奖励、开美股券商账户。用户准备出发、已经在美国，或问驾照、州 ID、转 F1、电话卡、银行卡、信用卡，包括“附近有没有银行羊毛”“信用卡羊毛”“电话卡羊毛”时使用；小How／/swt +「机票｜行前｜入境｜I-94｜SSN｜驾照｜州 ID｜State ID｜DMV｜电话卡｜银行卡」等关键词强制进入本 Skill。遇到人身安全或紧急医疗问题优先处理。
 ---
 
 # SWT Arrival
@@ -16,7 +16,8 @@ description: 处理 J-1 SWT 出发前和到美国后的事：机票、入境和 
 - 人身危险、急病或受伤：第一句写立即到安全的地方、打 911，再谈保险和 Sponsor。
 - 准备出发或已在美国，问报到、SSN、保险、换岗：按依赖顺序给下一步和要留的回执。只问办理流程／材料／预约时按 [办 SSN](references/arrival-ssn.md)；问某城附近办公室远不远则交回 `swt-position`。
 - 问中美机票／来回大概多少钱、经哪座门户再到岗：按 [中美交通估算](references/travel-estimate.md) 跑 `scripts/travel_estimate.py`，分国际段与美国国内段给区间；国际段可提宠物帮带一句，国内段说明几乎带不了宠物。
-- 问驾照、州 ID、转 F1、电话卡、银行卡、信用卡，或这些事的羊毛：给可照做的步骤、金额、核验日期和官方入口。问“附近”时给全国性银行的奖励和网点查询入口，不编造网点地址。
+- 问驾照或州 ID：先读[在美证件](references/arrival-documents.md)和[全国网点索引](references/state-id-offices.md)。用学生已有的州、城市或 ZIP 查能办所选业务的网点。问去哪办时给地址、路线、办公时间和预约入口；问怎么办时给所选证件的州级流程、材料和官网。
+- 问转 F1、电话卡、银行卡、信用卡，或这些事的羊毛：给可照做的步骤、金额、核验日期和官方入口。问附近银行时给官方网点查询入口。
 - 学生问先办哪个：美国手机号 → SSN → 银行账户 → 一张无年费信用卡 → 州 ID 或驾照 → 券商 → 离美前保号。
 
 ## 出门前检查
@@ -29,13 +30,15 @@ description: 处理 J-1 SWT 出发前和到美国后的事：机票、入境和 
 - 「上海经纽约到 Myrtle Beach，机票大概多少」：跑交通估算，国际段给人民币来回区间并提一句帮带，国内段只给美元区间并说明几乎不能带宠物。
 - 「老板扣了我的护照」：第一句是到安全的地方并打 911，然后才是 Sponsor 的紧急电话。
 
+- 「我在 Myrtle Beach，J‑1 怎么办州 ID」：先筛选 SCDMV 的 International Customers 网点，再按 MV‑94 核对本人证件、地址证明和预约方式。
+
 ## 开始前
 
 先完整读取 [共享运行规则](references/shared-runtime/swt-arrival.md) 和 [行前与在美流程](references/predeparture-program.md)。动态时限、入口、保险或机构要求必须核验本人当前文件和正式来源。按问题再读取：
 
 - 中美机票／来回费用：[中美交通估算](references/travel-estimate.md)
 - 办 SSN 流程／材料／预约：[办 SSN](references/arrival-ssn.md)；附近办公室地址表在 `swt-position`
-- 驾照、州 ID、J1 转 F1：[在美证件](references/arrival-documents.md)
+- 驾照／州 ID：[办理教程](references/arrival-documents.md) · [全国网点索引](references/state-id-offices.md)。J1 转 F1 见[在美证件](references/arrival-documents.md#j1-转-f1-继续留美读书)。
 - 选电话卡、回国保号：[美国电话卡](references/arrival-phone.md)
 - 银行开户奖励、信用卡、Schwab 和美股券商、税务：[银行卡与信用卡](references/arrival-bank.md)
 

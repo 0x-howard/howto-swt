@@ -39,6 +39,7 @@
 | `ssn_required_before_work` | require SSN before arriving / starting | 要求先有 SSN 才能上班填 `true` |
 | `ssn_employer_assist` | Social Security application assistance | `true` / `false` |
 | `ssn_office` / `ssn_office_miles` | closest Social Security office / distance | 如 `Concord, NH` 与 `30` |
+| `state_id_office` | 宿主查询（州 ID 落地便利） | 按 [州 ID 办证点](state-id-offices.md) 填一行文字，依次写办证点及地址、已核实的路线或车程（估）、办公时间及官网预约入口。 |
 | `start` | When will work begin | 中文短语，如 `尽快` |
 | `training_reduced_hours` | Conditions of training | 写明培训期工时偏少时填 `true` |
 | `open_availability` | nights, weekends and holidays | 要求全时段可排班时填 `true` |
@@ -61,7 +62,7 @@
 | 字段 | 核查内容 |
 |---|---|
 | `profile` | 小镇特色、旺季、旅游活动或学生生活中的实际取舍。优先查当地旅游机构、商会或市政府。 |
-| `amenities` | 优先查买菜、医疗、SSA 和当地交通。写清设施地点、出发点和交通方式。用镇中心作参考时写明。现有 SSA 目录可直接使用。 |
+| `amenities` | 优先查买菜、医疗、SSA 和当地交通。写清设施地点、出发点和交通方式。用镇中心作参考时写明。现有 SSA 目录可直接使用。州 ID 及已列在六维落地便利里的 SSA 地址只写在六维表；需要时在此补充办事行程。 |
 | `employer_reviews` | 按名称和工作地址匹配 Google Maps 门店。酒店页面不可读时，可搜 `site:google.com/travel/hotels "门店英文名" "Google review summary"`，再核对地址。餐饮和零售门店可用英文店名加完整地址搜索。若只找到第三方转载的 Google 评分，核对门店地址及评分来源后标明「第三方转载」，附链接，不写成 Maps 实时读数。写可验证的评分、评论数和顾客反馈，搜索摘要标明为快照。顾客反馈仅用于了解顾客体验。只有总分时只填总分。 |
 
 发现会改变选岗的未确认条件时，在最相关的 `town_research` 单元格末尾附一个「下一步」，写清向谁确认什么。比如已知宿舍到岗要骑车 40 分钟，晚班返程安排未知，就写「下一步：问雇主晚班几点结束，有没有回宿舍的接送」。仅保留最重要的一个核查动作，每份 Offer 最多一个。待确认事项标明未知，已经确认的条件直接使用。

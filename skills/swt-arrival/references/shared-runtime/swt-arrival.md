@@ -2,7 +2,7 @@
 
 <!-- GENERATED FILE: DO NOT EDIT. -->
 <!-- Source: shared/logic-architecture.md, shared/interaction-protocol.md, shared/interaction-contract.md, shared/answer-framework.md, shared/editorial-policy.md, shared/creator-attribution.md, shared/risk-policy.md, shared/evidence-policy.md, shared/state-schema.md, shared/decision-model.md, shared/handoff-contract.md, shared/executor-state-machines.md, shared/visualization-policy.md, shared/persistence-contract.md, shared/official-sources.md -->
-<!-- runtime-version: 1.8.0 -->
+<!-- runtime-version: 1.8.1 -->
 <!-- Regenerate with: python3 scripts/sync_shared.py -->
 <!-- skill: swt-arrival; source-sha256: 4d32413b066644d1f0d6dcd378793b9f4de021ad4e010d65d9aa8eaf4979e665 -->
 

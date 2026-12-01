@@ -71,6 +71,22 @@ class StudentOutputContractTests(unittest.TestCase):
             self.assertNotIn(detail, cautions)
         self.assertIn("首周培训", cautions)
 
+    def test_state_id_office_appears_with_ssn_in_offer_reports(self):
+        first, second = offer("Hotel A"), offer("Hotel B")
+        office = "Concord DMV，23 Hazen Drive，[官网预约](https://www.dmv.nh.gov/appointments-and-services)"
+        first["details"] = {**full_details(), "ssn_office": "Concord, NH", "state_id_office": office}
+        second["details"] = full_details()
+        for offers in ([first], [first, second]):
+            with self.subTest(offer_count=len(offers)):
+                text = format_position_overview(calculate_position_overview(with_confirm({
+                    "offers": offers, "missing_confirmed": True,
+                })))
+                dimensions, _ = text.split("### 小镇与雇主核查")
+                self.assertIn("Concord, NH", dimensions)
+                self.assertIn("办州 ID", dimensions)
+                self.assertIn(office, dimensions)
+                self.assertEqual(text.count(office), 1)
+
     def test_stated_priority_leads_and_verification_action_stays_in_the_table(self):
         item = offer("Hotel A")
         focus = "你没有车，这份岗位是否合适取决于晚班后的返程安排"

@@ -1,6 +1,6 @@
 {
   "product": "howto-swt",
-  "version": "1.8.0",
-  "notice": "岗位对比新增小镇调研表（画像／生活便利／雇主核查）；可用 decision_focus 突出你的选择重点。",
+  "version": "1.8.1",
+  "notice": "州 ID／驾照网点与办理教程、J1 手册目录、加签「国内录指纹赴美贴签」；并增加禁止商用换壳许可。",
   "details_url": "https://github.com/0x-howard/howto-swt/blob/main/docs/CHANGELOG.md"
 }

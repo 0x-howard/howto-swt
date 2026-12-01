@@ -1,6 +1,6 @@
 # HowTo SWT
 
-![版本](https://img.shields.io/badge/version-1.8.0-2563EB.svg?style=flat-square) ![语言](https://img.shields.io/badge/语言-中文-16A34A.svg?style=flat-square)
+![版本](https://img.shields.io/badge/version-1.8.1-2563EB.svg?style=flat-square) ![语言](https://img.shields.io/badge/语言-中文-16A34A.svg?style=flat-square) ![许可](https://img.shields.io/badge/license-Source--Available-111827.svg?style=flat-square)
 
 ## HowTo SWT 是什么
 
@@ -106,11 +106,11 @@ npx -y skills add 0x-howard/howto-swt -g --all
 <!-- CHANGELOG_LATEST_START -->
 | 版本 | 更新 |
 |---|---|
+| v1.8.1 | 州 ID／驾照网点与办理、J1 手册目录、加签国内录指纹赴美贴签；LICENSE 禁止商用换壳。 |
 | v1.8.0 | 岗位对比新增小镇调研表；可用 decision_focus 突出选择重点。 |
 | v1.7.9 | README 增加 HowTo SWT 介绍 GIF。 |
 | v1.7.8 | README 增加新手入门入口；新手入门补全 SWT 白话与小How 能做／不能做。 |
 | v1.7.7 | 六维二工按周边场所五档🌟给分（估）；分析如「周围餐馆较多，有二工机会」。 |
-| v1.7.6 | 缺项目费先问报名机构，再用机构对照表默认值填测算。 |
 | v1.7.2 | 看 Offer 时按地址／城市查附近 SSA（同城→ZIP→同州），写入落地便利；非 GPS 里程。 |
 <!-- CHANGELOG_LATEST_END -->
 
@@ -128,6 +128,7 @@ npx -y skills add 0x-howard/howto-swt -g --all
 
 | 文档 | 用途 |
 |---|---|
+| [LICENSE](LICENSE) | 版权与使用边界（禁止商用换壳） |
 | [安装说明](docs/INSTALL.md) | 安装与排查 |
 | [数据与隐私](docs/data-and-privacy.md) | 发材料前要遮什么 |
 | [完整更新记录](docs/CHANGELOG.md) | 版本细节 |
@@ -136,5 +137,11 @@ npx -y skills add 0x-howard/howto-swt -g --all
 作者：Howard GitHub [`0x-howard`](https://github.com/0x-howard) [@哎哟不想上早八啊](https://www.xiaohongshu.com/user/profile/62ac4357000000001902b899)（全平台同名）
 
 SWT网站：[howtocross.com](https://howtocross.com/)
+
+## 版权与许可
+
+© 2025–2026 Howard（[@哎哟不想上早八啊](https://www.xiaohongshu.com/user/profile/62ac4357000000001902b899)／GitHub [`0x-howard`](https://github.com/0x-howard)）。
+
+本仓库为 **Source-Available**：允许个人非商业安装自用；**禁止**商用换壳、删改署名再发布，以及把攻略／网点表／机构价等资料抽去另做商业产品。详见 [LICENSE](LICENSE)。
 
 小How 帮你整理信息、做判断。签证和 Sponsor 的具体要求，请看你收到的文件和官方通知
