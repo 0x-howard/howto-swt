@@ -543,6 +543,8 @@ TOWN_RESEARCH_ROWS = (
     ("amenities", "生活便利"),
     ("employer_reviews", "雇主核查"),
 )
+OFFICE_RESEARCH_ROWS = (("ssn_office", "办 SSN"), ("state_id_office", "办州 ID"))
+RESEARCH_ROWS = TOWN_RESEARCH_ROWS + OFFICE_RESEARCH_ROWS
 TOWN_CAUTION_TOPICS = {
     "小镇画像": "profile",
     "地域特色": "profile",
@@ -561,8 +563,9 @@ def _overview_offer(raw: dict[str, Any], top: dict[str, Any], defaults: dict[str
         "min_hours", "max_hours", "hours_guaranteed", "hours_range_estimated", "hours_range_basis", "start_date", "end_date",
         "offer_start_date", "offer_end_date", "work_weeks", "stay_weeks", "rent_usd_per_week",
         "food_usd_per_week", "transport_usd_per_week", "other_weekly_usd", "other_fixed_usd",
-        "project_cost_cny", "project_cost_usd", "tax", "second_job_note", "landing_note", "cautions", "details",
-        "town_research",
+        "project_cost_cny", "project_cost_usd", "project_cost_estimated", "tax", "second_job_note", "landing_note",
+        "cautions", "details",
+        "town_research", "research_unverified",
     }
     _exact_keys(raw, allowed, {"wage_usd_per_hour"}, path)
     if "hours_per_week" not in raw and "expected_hours" not in raw:
@@ -634,6 +637,10 @@ def _overview_offer(raw: dict[str, Any], top: dict[str, Any], defaults: dict[str
     project_keys = [key for key in ("project_cost_cny", "project_cost_usd") if key in raw or key in top]
     if len(project_keys) > 1 or any(key in raw and key in top for key in project_keys):
         raise ValueError(f"{path}: provide one project cost and one scope only")
+    fee_scope = raw if any(key in raw for key in project_keys) else top
+    fee_estimated = fee_scope.get("project_cost_estimated", False)
+    if not isinstance(fee_estimated, bool) or ("project_cost_estimated" in raw and fee_scope is not raw):
+        raise ValueError(f"{path}.project_cost_estimated: use true or false alongside the project cost")
     if "project_cost_usd" in raw or "project_cost_usd" in top:
         project = _number(raw.get("project_cost_usd", top.get("project_cost_usd")), f"{path}.project_cost_usd")
         project_source = "provided"
@@ -646,6 +653,8 @@ def _overview_offer(raw: dict[str, Any], top: dict[str, Any], defaults: dict[str
         project_cny = _number(defaults["global"]["project_cost_cny"], "defaults.global.project_cost_cny")
         project = project_cny / fx if fx is not None else None
         project_source = "global_estimate"
+    if fee_estimated and project_keys:
+        project_source = "confirmed_estimate"
     if project is not None:
         project = project.quantize(Decimal(".01"), rounding=ROUND_HALF_UP)
     sources["project_cost"] = project_source
@@ -680,6 +689,12 @@ def _overview_offer(raw: dict[str, Any], top: dict[str, Any], defaults: dict[str
     _exact_keys(town_research, {key for key, _ in TOWN_RESEARCH_ROWS}, set(), f"{path}.town_research")
     if any(not isinstance(value, str) or not value.strip() for value in town_research.values()):
         raise ValueError(f"{path}.town_research: each entry requires nonempty text")
+    research_unverified = raw.get("research_unverified", {})
+    if not isinstance(research_unverified, dict):
+        raise ValueError(f"{path}.research_unverified: requires an object")
+    _exact_keys(research_unverified, {key for key, _ in RESEARCH_ROWS}, set(), f"{path}.research_unverified")
+    if any(not isinstance(reason, str) or not reason.strip() for reason in research_unverified.values()):
+        raise ValueError(f"{path}.research_unverified: each entry requires a reason")
     for key in ("second_job_note", "landing_note"):
         if key in raw and not isinstance(raw[key], str):
             raise ValueError(f"{path}.{key}: requires text")
@@ -725,7 +740,7 @@ def _overview_offer(raw: dict[str, Any], top: dict[str, Any], defaults: dict[str
         "fx_cny_per_usd": str(fx) if fx is not None else None, "cautions": cautions,
         "start_date": raw.get("start_date") or raw.get("offer_start_date"),
         "end_date": raw.get("end_date") or raw.get("offer_end_date"),
-        "details": details, "town_research": town_research,
+        "details": details, "town_research": town_research, "research_unverified": research_unverified,
         "state_reference": {key: value for key, value in profile.items()
                             if key in STATE_REFERENCE_KEYS and isinstance(value, str) and "暂无可靠数据" not in value},
     }
@@ -779,7 +794,7 @@ def _hours_present(raw: dict[str, Any]) -> bool:
 def _project_fee_is_provided(data: dict[str, Any]) -> bool:
     if "project_cost_cny" in data or "project_cost_usd" in data:
         return True
-    return any(
+    return all(
         isinstance(raw, dict) and ("project_cost_cny" in raw or "project_cost_usd" in raw)
         for raw in data.get("offers") or []
     )
@@ -808,102 +823,51 @@ def _estimate_options(use_label: str, edit_label: str) -> list[dict[str, Any]]:
 
 
 def _agency_fee_questions(data: dict[str, Any], defaults: dict[str, Any]) -> list[dict[str, Any]]:
-    """Ask agency first when project fee is missing; then propose table default."""
+    """Ask for the actual cost before consulting an estimate."""
     if _project_fee_is_provided(data):
         return []
-    global_defaults = defaults["global"]
-    global_fee = float(global_defaults["project_cost_cny"])
-    try:
-        from agency_market import AGENCY_OTHER, AGENCY_UNKNOWN, agency_ask_options, planning_fee_for
-    except ImportError:
-        display = f"¥{global_fee:,.0f}"
-        return [{
-            "id": "project_fee",
-            "title": "确认项目费",
-            "prompt": f"还没有你的项目费。测算先按 {display}（默认）算，可以吗？",
-            "field": "project_cost_cny",
-            "proposed": global_fee,
-            "options": _estimate_options(f"按 {display}（默认）算", "我要改成别的项目费"),
-        }]
+    from agency_market import agency_ask_options, planning_fee_for
 
     agency = _agency_name(data)
     if agency is None:
-        options = agency_ask_options(global_default_cny=global_fee)
         return [{
             "id": "agency",
             "title": "你的报名机构是哪家？",
-            "prompt": (
-                "测算要用项目费。先选你的报名机构；有公开价的会带上机构对照表默认值（估）。"
-                "不确定就用通用默认；付款仍以你的合同为准。"
-            ),
+            "prompt": "填报名机构名称。不确定或还没报名也可以直接说。",
             "field": "agency",
-            "options": options,
+            "accepts_free_text": True,
+            "options": agency_ask_options(),
         }]
 
-    key = agency.casefold()
-    if key in {AGENCY_UNKNOWN, "不确定"}:
-        display = f"¥{global_fee:,.0f}"
+    if not data.get("project_cost_unknown"):
         return [{
             "id": "project_fee",
-            "title": "确认项目费",
-            "prompt": f"机构未指定。测算先按通用默认 {display} 算，可以吗？",
+            "title": "你的前期项目费实际花了多少？",
+            "prompt": "填实际金额和币种。还不知道的话，可以选暂不清楚。",
             "field": "project_cost_cny",
-            "proposed": global_fee,
-            "agency": AGENCY_UNKNOWN,
-            "options": _estimate_options(f"按 {display}（通用默认）算", "我要改成别的项目费"),
+            "agency": agency,
+            "accepts_free_text": True,
+            "options": [
+                {"id": "I_will_provide", "label": "填写实际金额"},
+                {"id": "cost_unknown", "label": "暂不清楚，看看估值"},
+            ],
         }]
 
-    if key in {AGENCY_OTHER, "其他"}:
-        display = f"¥{global_fee:,.0f}"
-        return [{
-            "id": "project_fee",
-            "title": "确认项目费",
-            "prompt": (
-                f"你选了其他机构。请补充项目费；没有确切数字时，测算可先按通用默认 {display} 算。"
-            ),
-            "field": "project_cost_cny",
-            "proposed": global_fee,
-            "agency": AGENCY_OTHER,
-            "options": _estimate_options(f"先按 {display}（通用默认）算", "我要填入实际项目费"),
-        }]
-
-    resolved = planning_fee_for(agency)
-    if resolved and resolved.get("planning_default_cny") is not None:
-        fee = float(resolved["planning_default_cny"])
-        display = f"¥{fee:,.0f}"
-        name = resolved.get("name") or agency
-        note = resolved.get("planning_note") or "机构对照表"
-        return [{
-            "id": "project_fee",
-            "title": "确认项目费",
-            "prompt": (
-                f"按机构对照表，{name} 规划默认约 {display}（{note}）。"
-                "测算先按这个数，可以吗？付款以合同为准。"
-            ),
-            "field": "project_cost_cny",
-            "proposed": fee,
-            "agency": name,
-            "source": "agency_table",
-            "options": _estimate_options(
-                f"按 {name} 表内约 {display}（估）算",
-                "我要改成别的项目费",
-            ),
-        }]
-
-    display = f"¥{global_fee:,.0f}"
-    label = (resolved or {}).get("name") or agency
-    why = (resolved or {}).get("planning_note") or "表内无单一人民币默认"
+    resolved = planning_fee_for(agency) or {}
+    table_fee = resolved.get("planning_default_cny")
+    amount = float(table_fee if table_fee is not None else defaults["global"]["project_cost_cny"])
+    source = f"{resolved['name']}的规划参考" if table_fee is not None else "通用规划参考"
+    display = f"¥{amount:,.0f}（估）"
     return [{
-        "id": "project_fee",
-        "title": "确认项目费",
-        "prompt": (
-            f"{label} 在对照表里{why}。测算先按通用默认 {display} 算，可以吗？"
-            "有合同价请直接改成实际数字。"
-        ),
+        "id": "project_fee_estimate",
+        "title": "确认是否用估算项目费",
+        "prompt": f"{source}为 {display}。先按这个金额测算，可以吗？",
         "field": "project_cost_cny",
-        "proposed": global_fee,
-        "agency": label,
-        "options": _estimate_options(f"按 {display}（通用默认）算", "我要改成别的项目费"),
+        "proposed": amount,
+        "agency": agency,
+        "source": "agency_table" if table_fee is not None else "global_estimate",
+        "accepts_free_text": True,
+        "options": _estimate_options(f"按 {display} 测算", "填写实际金额"),
     }]
 
 
@@ -914,8 +878,14 @@ def _planning_gap_questions(data: dict[str, Any], defaults: dict[str, Any]) -> l
     offers = [raw for raw in data.get("offers") or [] if isinstance(raw, dict)]
     soft_only = data.get("missing_confirmed") is True  # user already said Offer lacks soft facts
 
-    # 0) project fee — ask agency first, then table default (leading so fee is grounded)
-    questions.extend(_agency_fee_questions(data, defaults))
+    # 0) project fee — ask agency, actual cost, and an estimate only if requested
+    fee_questions = _agency_fee_questions(data, defaults)
+    fee_gaps = [i for i, raw in enumerate(offers)
+                if "project_cost_cny" not in raw and "project_cost_usd" not in raw]
+    if 0 < len(fee_gaps) < len(offers):
+        for question in fee_questions:
+            question["offer_indexes"] = fee_gaps
+    questions.extend(fee_questions)
 
     # 1) hours — numeric planning
     hour_gaps = [i for i, raw in enumerate(offers) if not _hours_present(raw)]
@@ -1018,7 +988,7 @@ def _propose_assumptions(data: dict[str, Any], defaults: dict[str, Any]) -> dict
         "suggested_patches": patches,
         "note": (
             "已从 Offer 读到的字段直接采用，不再确认。"
-            "缺项目费时先问报名机构，再用机构对照表默认值（估）填测算；"
+            "缺项目费时先问报名机构和实际金额。明确暂不清楚后才给一个估值；"
             "按字段清单扫描：缺几个字段就出几道独立题；读错了以你之后更正为准。"
         ),
     }
@@ -1039,11 +1009,11 @@ def _with_confirm_defaults(data: dict[str, Any]) -> dict[str, Any]:
     return cloned
 
 
-def calculate_position_overview(data: dict[str, Any]) -> dict[str, Any]:
+def calculate_position_overview(data: dict[str, Any], *, require_report_inputs: bool = False) -> dict[str, Any]:
     """Calculate a one-result SWT comparison with explicit provenance for every fallback."""
     _exact_keys(
         data, {"mode", "offers", "fx_cny_per_usd", "fx_source", "fx_quote_date", "project_cost_cny", "project_cost_usd", "tax",
-               "agency", "agency_name",
+               "agency", "agency_name", "project_cost_estimated", "project_cost_unknown",
                "comparison_hours", "core_goal", "decision_focus", "selected_offer_ids", "missing_confirmed",
                "assumptions_confirmed"},
         {"offers"}, "input",
@@ -1052,6 +1022,13 @@ def calculate_position_overview(data: dict[str, Any]) -> dict[str, Any]:
         raise ValueError("input.mode: use position_overview")
     if not isinstance(data["offers"], list) or not data["offers"]:
         raise ValueError("input.offers: requires at least one offer")
+    if any(not isinstance(raw, dict) for raw in data["offers"]):
+        raise ValueError("input.offers: each offer must be an object")
+    if "project_cost_estimated" in data and (
+        not isinstance(data["project_cost_estimated"], bool)
+        or not any(key in data for key in ("project_cost_cny", "project_cost_usd"))
+    ):
+        raise ValueError("input.project_cost_estimated: use true or false alongside the project cost")
     for key in ("fx_source", "fx_quote_date"):
         if key in data and (not isinstance(data[key], str) or not data[key].strip()):
             raise ValueError(f"input.{key}: requires nonempty text")
@@ -1066,17 +1043,28 @@ def calculate_position_overview(data: dict[str, Any]) -> dict[str, Any]:
             raise ValueError("input.fx_quote_date: use YYYY-MM-DD") from error
     if any(key in data for key in ("fx_source", "fx_quote_date")) and "fx_cny_per_usd" not in data:
         raise ValueError("exchange rate metadata requires fx_cny_per_usd")
+    if "project_cost_unknown" in data and not isinstance(data["project_cost_unknown"], bool):
+        raise ValueError("input.project_cost_unknown: use true or false")
     if "missing_confirmed" in data and not isinstance(data["missing_confirmed"], bool):
         raise ValueError("input.missing_confirmed: use true or false")
     if "assumptions_confirmed" in data and not isinstance(data["assumptions_confirmed"], bool):
         raise ValueError("input.assumptions_confirmed: use true or false")
     defaults = _overview_defaults()
+    missing = _missing_fields(data["offers"], require_hours=len(data["offers"]) > 3)
+    if missing:
+        return {"mode": "position_overview", "assumptions_version": defaults["version"], "stage": "ask_missing",
+                "missing_fields": missing}
     confirmed = data.get("assumptions_confirmed") is True
+    fee_unresolved = require_report_inputs and not _project_fee_is_provided(data)
     working = data
     # ≤3 份：按字段清单扫描缺项；缺几个字段就几道独立 AskQuestion。
     # 已读到的字段直接采用，不复述确认；用户事后更正以最新输入为准。
-    if len(data["offers"]) <= 3 and not confirmed:
+    if len(data["offers"]) <= 3 and (not confirmed or fee_unresolved):
         gap_form = _propose_assumptions(data, defaults)
+        if fee_unresolved and confirmed:
+            fee_stages = {"agency", "project_fee", "project_fee_estimate"}
+            questions = [question for question in gap_form["questions"] if question["id"] in fee_stages]
+            gap_form = {**gap_form, "questions": questions, "missing_count": len(questions), "suggested_patches": []}
         if not gap_form["questions"]:
             confirmed = True
         else:
@@ -1091,24 +1079,18 @@ def calculate_position_overview(data: dict[str, Any]) -> dict[str, Any]:
                     "title": "测算前确认缺项",
                     "prefer_native_popup": True,
                     "prefer_ask_question": True,
-                    "ask_question_tools": ["AskQuestion", "AskUserQuestion", "request_user_input"],
+                    "ask_question_tools": ["AskQuestion", "AskUserQuestion", "request_user_input_async", "request_user_input"],
                     "separate_questions": True,
                     "questions": gap_form["questions"],
                     "rule": (
                         "按字段清单扫描：已读字段不要再确认；缺几个字段就出几道独立 AskQuestion，"
                         "一题只问一个字段，禁止合并。"
-                        "缺项目费时先问机构：选具名机构后写入 agency，再用表内默认确认项目费；"
-                        "选「不确定」可同时写入通用默认 project_cost_cny。"
+                        "缺项目费时先问机构和实际金额。回答不知道金额后才提一个估值，确认后才写入测算。"
                     ),
                 },
             }
     # 用户已确认或缺项已齐：补软默认（如材料未写的 32h）再算。
     working = _with_confirm_defaults(data) if confirmed else data
-    require_hours = confirmed or len(working["offers"]) > 3
-    missing = _missing_fields(working["offers"], require_hours=require_hours)
-    if missing:
-        return {"mode": "position_overview", "assumptions_version": defaults["version"], "stage": "ask_missing",
-                "missing_fields": missing}
     offers = [_overview_offer(raw, working, defaults, index) for index, raw in enumerate(working["offers"])]
     ids = [item["id"] for item in offers]
     if len(ids) != len(set(ids)):
@@ -1117,7 +1099,18 @@ def calculate_position_overview(data: dict[str, Any]) -> dict[str, Any]:
     if goal is not None and goal not in CORE_GOALS:
         raise ValueError(f"input.core_goal: must be one of {sorted(CORE_GOALS)}")
     if len(offers) > 3:
-        return _narrow_offers(working, offers, defaults)
+        return _narrow_offers(working, offers, defaults, require_report_inputs=require_report_inputs)
+    if require_report_inputs:
+        missing_research = []
+        for index, item in enumerate(offers):
+            checked = set(item["town_research"]) | set(item["research_unverified"])
+            checked.update(key for key, _ in OFFICE_RESEARCH_ROWS if item["details"].get(key))
+            fields = [key for key, _ in RESEARCH_ROWS if key not in checked]
+            if fields:
+                missing_research.append({"offer_index": index, "label": item["label"], "fields": fields})
+        if missing_research:
+            return {"mode": "position_overview", "assumptions_version": defaults["version"],
+                    "stage": "research_needed", "missing_research": missing_research}
     from offer_return import calculate_offer_return_analysis
 
     return {
@@ -1205,7 +1198,9 @@ def _goal_reasons(goal: str, item: dict[str, Any]) -> list[str]:
     return reasons
 
 
-def _narrow_offers(data: dict[str, Any], offers: list[dict[str, Any]], defaults: dict[str, Any]) -> dict[str, Any]:
+def _narrow_offers(
+    data: dict[str, Any], offers: list[dict[str, Any]], defaults: dict[str, Any], *, require_report_inputs: bool
+) -> dict[str, Any]:
     goal = data.get("core_goal")
     money = [Decimal(item["final_project_surplus_usd"] if item["final_project_surplus_usd"] is not None
                      else item["estimated_us_net_usd"]) for item in offers]
@@ -1240,7 +1235,7 @@ def _narrow_offers(data: dict[str, Any], offers: list[dict[str, Any]], defaults:
     raws = {item["id"]: raw for item, raw in zip(offers, data["offers"])}
     subset = {key: value for key, value in data.items() if key != "selected_offer_ids"}
     subset["offers"] = [{**raws[choice], "id": choice} for choice in chosen]
-    result = calculate_position_overview(subset)
+    result = calculate_position_overview(subset, require_report_inputs=require_report_inputs)
     result["other_offers"] = [{"id": item["id"], "label": item["label"], "final_project_surplus_usd": item["final_project_surplus_usd"],
                                "estimated_us_net_usd": item["estimated_us_net_usd"]} for item in offers if item["id"] not in chosen]
     result["total_offer_count"] = len(offers)
@@ -1269,12 +1264,7 @@ def _format_assumption_confirm(result: dict[str, Any]) -> str:
     """Markdown fallback when AskQuestion is unavailable — one block per gap question."""
     form = result["assumption_form"]
     questions = form.get("questions") or []
-    lines = [
-        "Offer 里已经读到的数字会直接用来测算，不再请你复述确认。",
-        "下面只问材料**没有**的项；缺项目费时会先问报名机构，再按机构对照表默认值确认。",
-        "**测算是规划估，不是工资单，也不能保证回本；付款以合同为准。**",
-        "",
-    ]
+    lines = ["先确认这些缺项，再测算回本。", ""]
     if not questions:
         lines.append("缺项已齐，可直接测算。")
         return "\n".join(lines)
@@ -1287,14 +1277,17 @@ def _format_assumption_confirm(result: dict[str, Any]) -> str:
             mark = "（推荐）" if option.get("recommended") else ""
             lines.append(f"{index}.{opt_index} {option.get('label', '')}{mark}")
         lines.append("")
-    lines.extend([
-        "请分别回答每一题：选推荐项，或写出你的周租／项目费。",
-        "答完后我会加 `assumptions_confirmed: true` 再测算。",
-    ])
+    lines.append("逐题回复选项，或填入你知道的实际信息。")
     return "\n".join(lines)
 
 
 def _format_narrowing(result: dict[str, Any]) -> str:
+    if result["stage"] == "research_needed":
+        titles = dict(RESEARCH_ROWS)
+        return "\n".join(
+            f"{entry['label']} 待核查：{'、'.join(titles[key] for key in entry['fields'])}"
+            for entry in result["missing_research"]
+        )
     if result["stage"] == "ask_missing":
         lines = ["我这里检测不到以下信息，麻烦你看一遍 Offer 提供给我：", ""]
         for entry in result["missing_fields"]:
@@ -1496,6 +1489,20 @@ def _compare_reference(amount: Decimal, value: str, state: str, noun: str) -> st
     return f"{position} {state} {noun} {shown}" + ("" if position in ("低于", "高于", "不高于") else " 区间")
 
 
+def _unverified_research(item: dict[str, Any], key: str) -> str:
+    reason = item.get("research_unverified", {}).get(key, "")
+    return f"未核实（{reason.strip()}）" if reason else ""
+
+
+def _ssn_office_cell(item: dict[str, Any]) -> str:
+    details = item.get("details", {})
+    if not details.get("ssn_office"):
+        return _unverified_research(item, "ssn_office")
+    distance = (f"（约 {_short_decimal(Decimal(str(details['ssn_office_miles'])))} 英里）"
+                if "ssn_office_miles" in details else "")
+    return details["ssn_office"] + distance
+
+
 def _dimension_analysis(item: dict[str, Any]) -> dict[str, str]:
     reference = item.get("state_reference", {})
     state = item.get("state") or ""
@@ -1544,6 +1551,8 @@ def _dimension_analysis(item: dict[str, Any]) -> dict[str, str]:
         transport.append(f"公共交通{reference['公共交通']}")
     if "通勤" in reference and not commute:
         transport.append(f"常见通勤 {reference['通勤'].replace('分钟', ' 分钟')}")
+    ssn_office = _ssn_office_cell(item)
+    state_id_office = details.get("state_id_office") or _unverified_research(item, "state_id_office")
     return {
         "收入": "；".join(x for x in income if x),
         "住宿": housing,
@@ -1554,9 +1563,8 @@ def _dimension_analysis(item: dict[str, Any]) -> dict[str, str]:
             "二工收入不计入回本",
         ) if x),
         "落地便利": "；".join(x for x in (
-            (f"最近的 SSA 在 {details['ssn_office']}" + (f"（约 {_short_decimal(Decimal(str(details['ssn_office_miles'])))} 英里）"
-                                                       if "ssn_office_miles" in details else "")) if "ssn_office" in details else "",
-            f"办州 ID：{details['state_id_office']}" if details.get("state_id_office") else "",
+            f"办 SSN（SSA）：{ssn_office}" if ssn_office else "",
+            f"办州 ID：{state_id_office}" if state_id_office else "",
             f"到岗时间：{details['start']}" if "start" in details else "") if x),
     }
 
@@ -1582,7 +1590,7 @@ COMPARE_ROWS = (
     ("生活成本", "餐饮"), ("生活成本", "其他开销"), ("生活成本", "餐食福利"), ("生活成本", "州级开销"), ("生活成本", "销售税"),
     ("交通", "交通费"), ("交通", "通勤"), ("交通", "交通安排"), ("交通", "公共交通"),
     ("二工", "二工"),
-    ("落地便利", "SSN"), ("落地便利", "SSA 办公室"), ("落地便利", "办州 ID"), ("落地便利", "到岗时间"),
+    ("落地便利", "SSN"), ("落地便利", "办 SSN（SSA 办公室）"), ("落地便利", "办州 ID"), ("落地便利", "到岗时间"),
 )
 
 
@@ -1635,9 +1643,8 @@ def _offer_facts(item: dict[str, Any]) -> dict[str, str]:
         "公共交通": reference.get("公共交通", ""),
         "二工": item["second_job"],
         "SSN": item["landing"],
-        "SSA 办公室": (details.get("ssn_office", "") + (f"（约 {_short_decimal(Decimal(str(details['ssn_office_miles'])))} 英里）"
-                                                     if "ssn_office_miles" in details else "")),
-        "办州 ID": details.get("state_id_office", ""),
+        "办 SSN（SSA 办公室）": _ssn_office_cell(item),
+        "办州 ID": details.get("state_id_office") or _unverified_research(item, "state_id_office"),
         "到岗时间": details.get("start", ""),
     }
 
@@ -1795,6 +1802,10 @@ def _town_research_cells(item: dict[str, Any]) -> dict[str, str]:
             cells[TOWN_CAUTION_TOPICS[topic]].append(value)
     for key, value in research.items():
         cells[key].append(value)
+    for key, _ in TOWN_RESEARCH_ROWS:
+        reason = _unverified_research(item, key)
+        if key not in research and reason:
+            cells[key].append(reason)
     return {
         key: " ".join(" ".join(dict.fromkeys(values)).splitlines()).replace("|", r"\|") or "暂无已核实资料"
         for key, values in cells.items()
@@ -1865,7 +1876,8 @@ def _conclusion(result: dict[str, Any]) -> str:
         final = Decimal(item["final_project_surplus_usd"])
         cny = f"（约 {_whole_cny(final * Decimal(item['fx_cny_per_usd']))}）" if item["fx_cny_per_usd"] is not None else ""
         project = f"¥{Decimal(item['project_cost_cny']):,.0f}" if item["project_cost_cny"] is not None else _whole_usd(item["project_cost_usd"])
-        lead = f"假设项目费 {project}" if item["cost_sources"]["project_cost"] == "global_estimate" else f"项目费 {project}"
+        fee_is_estimated = item["cost_sources"]["project_cost"] in {"global_estimate", "confirmed_estimate"}
+        lead = f"假设项目费 {project}" if fee_is_estimated else f"项目费 {project}"
         verdict = "预计可以回本" if final >= ZERO else "单靠本岗位无法回本"
         return f"**{focus}{lead}，{basis}，最终预计结余约 {_whole_usd(final)}{cny}，{verdict}。**"
     fit = focus or _goal_fit(result)
@@ -1985,7 +1997,7 @@ def format_position_overview(result: dict[str, Any]) -> str:
         ]
         if result["comparison_complete"]:
             rows.extend([
-                ("项目费", [_whole_usd(-Decimal(item["project_cost_usd"])) + ("（估）" if item["cost_sources"]["project_cost"] == "global_estimate" else "")
+                ("项目费", [_whole_usd(-Decimal(item["project_cost_usd"])) + ("（估）" if item["cost_sources"]["project_cost"] in {"global_estimate", "confirmed_estimate"} else "")
                             for item in offers]),
                 ("**最终预计结余**", [f"**{_whole_usd(item['final_project_surplus_usd'])}**" for item in offers]),
                 ("回本进度", [_progress_bar(item) or "" for item in offers]),
@@ -2014,7 +2026,8 @@ def format_position_overview(result: dict[str, Any]) -> str:
                       f"| 餐饮、交通及其他 | {_whole_usd(-week['living'])} | {_whole_usd(-other_total)} |",
                       f"| **在美净剩** | **{_whole_usd(week['net'])}** | **{_whole_usd(item['estimated_us_net_usd'])}** |"])
         if item["project_cost_usd"] is not None:
-            estimate = "，估" if item["cost_sources"]["project_cost"] == "global_estimate" else ""
+            fee_is_estimated = item["cost_sources"]["project_cost"] in {"global_estimate", "confirmed_estimate"}
+            estimate = "，估" if fee_is_estimated else ""
             project = (f"项目费（¥{Decimal(item['project_cost_cny']):,.0f}{estimate}）" if item["project_cost_cny"] is not None
                        else f"项目费{'（估）' if estimate else ''}")
             lines.extend([f"| {project} |  | {_whole_usd(-Decimal(item['project_cost_usd']))} |",
@@ -2113,16 +2126,25 @@ def main(argv: list[str]) -> int:
         except (ValueError, TypeError, OSError, KeyError) as error:
             print(f"ERROR: {error}", file=sys.stderr)
             return 2
-    detail_topic = argv[2] if len(argv) == 4 and argv[1] == "--detail" else None
-    if not (len(argv) == 2 or (len(argv) == 3 and argv[1] == "--json") or detail_topic):
-        print("Usage: python3 scripts/budget.py [--json | --detail housing|food|transport | --chart OUT.svg] INPUT.json", file=sys.stderr)
+    single_report = argv[1:2] == ["--single"]
+    full_report = single_report or argv[1:2] == ["--report"]
+    args = argv[2:] if full_report else argv[1:]
+    json_output = len(args) == 2 and args[0] == "--json"
+    detail_topic = args[1] if not full_report and len(args) == 3 and args[0] == "--detail" else None
+    if not (len(args) == 1 or json_output or detail_topic) or args[-1].startswith("--"):
+        print("Usage: python3 scripts/budget.py [--single|--report] [--json] INPUT.json "
+              "or --detail housing|food|transport INPUT.json or --chart OUT.svg INPUT.json", file=sys.stderr)
         return 2
-    json_output = argv[1] == "--json"
-    input_path = argv[3] if detail_topic else argv[2] if json_output else argv[1]
+    input_path = args[-1]
     try:
         data = json.loads(Path(input_path).read_text(encoding="utf-8"), parse_float=Decimal)
         overview = data.get("mode") == "position_overview" or ("tax_mode" not in data and "offers" in data)
-        result = calculate_position_overview(data) if overview else calculate_net_income(data)
+        if full_report and not overview:
+            raise ValueError("--single and --report require position_overview input")
+        if single_report and (not isinstance(data.get("offers"), list) or len(data["offers"]) != 1):
+            raise ValueError("--single requires exactly one offer")
+        result = (calculate_position_overview(data, require_report_inputs=detail_topic is None)
+                  if overview else calculate_net_income(data))
         if json_output:
             print(json.dumps(result, ensure_ascii=False, indent=2))
         elif detail_topic:

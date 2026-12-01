@@ -1,6 +1,6 @@
 {
   "product": "howto-swt",
-  "version": "1.8.1",
-  "notice": "州 ID／驾照网点与办理教程、J1 手册目录、加签「国内录指纹赴美贴签」；并增加禁止商用换壳许可。",
+  "version": "1.8.2",
+  "notice": "项目费先问实际花费，机构选项不再预填表内价；完整报告五类调研齐套才出。",
   "details_url": "https://github.com/0x-howard/howto-swt/blob/main/docs/CHANGELOG.md"
 }

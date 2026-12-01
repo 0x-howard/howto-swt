@@ -24,14 +24,16 @@ class AgencyMarketTests(unittest.TestCase):
         self.assertEqual(hit["name"], "美夏")
         self.assertEqual(hit["planning_default_cny"], 19300)
 
-    def test_ask_options_include_table_and_fallbacks(self):
-        options = agency_ask_options(global_default_cny=25000)
+    def test_agency_picker_lists_names_without_prices(self):
+        options = agency_ask_options()
         ids = [o["id"] for o in options]
         self.assertIn("agency:西米", ids)
         self.assertIn("agency_other", ids)
         self.assertIn("agency_unknown", ids)
         ximi = next(o for o in options if o["id"] == "agency:西米")
-        self.assertEqual(ximi["proposed_project_cost_cny"], 20500)
+        self.assertEqual(ximi["label"], "西米")
+        self.assertTrue(all("¥" not in option["label"] for option in options))
+        self.assertTrue(all("proposed_project_cost_cny" not in option for option in options))
 
 
 if __name__ == "__main__":

@@ -216,7 +216,7 @@ class PositionOverviewTests(unittest.TestCase):
         self.assertIn("上班期间免费餐饮", answer)
         self.assertIn("住处到岗骑车约 40 分钟；雇主协助安排交通", answer)
         self.assertIn("| 二工 | 可以（需 CHI 批准） |", answer)
-        self.assertIn("| 落地便利 | 需先有 SSN 才能开工；雇主协助办理 | 最近的 SSA 在 Concord, NH（约 30 英里） |", answer)
+        self.assertIn("| 落地便利 | 需先有 SSN 才能开工；雇主协助办理 | 办 SSN（SSA）：Concord, NH（约 30 英里） |", answer)
         notes = answer.split("特殊注意事项", 1)[1]
         for title in ("项目费与工期", "SSN 与开工", "培训期工时", "小费", "排班与门店", "二工审批", "住房合同与押金", "着装自备", "SWT 地点背景"):
             self.assertIn(f"**{title}**", notes)

@@ -11,8 +11,8 @@
 
 | 字段 | 问什么 |
 |---|---|
-| 报名机构 | 缺项目费且还不知道机构 → **先问「你的报名机构是哪家？」**；选项带机构对照表默认价（估） |
-| 项目费 | 已选机构 → 按表内 `planning_default_cny` 确认；不确定／其他／表内无单一人民币口径 → 通用默认 |
+| 报名机构 | 缺项目费且还不知道机构 → **先问「你的报名机构是哪家？」**；选择时只展示机构名 |
+| 项目费 | 机构已知或学生说不确定 → 先问实际花费和币种；学生主动要估值时再确认一个参考金额 |
 | 每周工时 | 材料没写 → 先按 32h（默认）？ |
 | 工作起止／工期 | 没写日期也没写周数 → 先按默认周数？ |
 | 住宿周租 | 没写 → 先按估的周租？ |
@@ -29,15 +29,15 @@
 
 ## 机构 → 项目费
 
-1. 选具名机构（如「西米（表内约¥20,500）」）→ 写入 `"agency": "西米"`，下一题确认表内默认；同意则写 `project_cost_cny`。  
-2. 选「不确定，用通用默认」→ 可写 `"agency": "unknown"` 与通用 `project_cost_cny`。  
-3. 选「其他／自己填」→ 写 `"agency": "other"`，再问项目费。  
-4. 表内价是规划估，**付款以合同为准**；对照数据见 `agency_market.py`／`knowledge/agencies`。
+1. 缺项目费时先问报名机构，用户给了就复用。答不知道或还没报名则写 `"agency": "unknown"`，下一题仍问实际花费。
+2. 真实金额优先。按币种写入 `project_cost_cny` 或 `project_cost_usd`。选择「填写实际金额」后还要等实际金额，单选动作本身不算已回答。
+3. 用户说不知道费用、愿意看估值时，写 `"project_cost_unknown": true` 并重新查询题目。只展示一个参考金额，已知机构优先用 `planning_default_cny`，其余用通用规划价。等同意后填金额，同时标为 `project_cost_estimated`。
+4. 报告只使用这次确认的项目费。一句话结论和回本账一致。机构对照数据仅在用户主动询价时使用。
 
 ## 交付
 
-1. 有 `AskQuestion`／`AskUserQuestion`：按 `interaction.questions` **逐题**弹（`separate_questions: true`）。  
-2. 否则原生多题。  
+1. 有 `AskQuestion`／`AskUserQuestion`：按 `interaction.questions` **逐题**弹（`separate_questions: true`）。
+2. 否则调用会话实际开放的原生提问工具，如 Codex 的 `request_user_input_async`。优先用可填写文字的弹窗，必要时用「填写」和「不确定」选项，并等收到具体答复。
 3. 都没有：Markdown 按「问题 1／问题 2／…」分列。
 
-答完写入对应字段，加 `"assumptions_confirmed": true` 再跑测算。
+答完写入对应字段，加 `"assumptions_confirmed": true` 再跑测算。没有实际答复时保持缺项状态，交互工具不可用就用上述 Markdown 回退。机构报价以及同意使用的通用默认金额仍属规划估值；若显式填入 `project_cost_cny` 或 `project_cost_usd`，在相同作用域加 `"project_cost_estimated": true`。部分 Offer 已输入项目费时，按题目的 `offer_indexes` 只补对应岗位的费，保留其他实际金额。

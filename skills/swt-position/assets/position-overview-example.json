@@ -1,6 +1,8 @@
 {
   "mode": "position_overview",
   "assumptions_confirmed": true,
+  "project_cost_cny": 25000,
+  "project_cost_estimated": true,
   "offers": [
     {
       "id": "a",
@@ -8,6 +10,13 @@
       "state": "Texas",
       "wage_usd_per_hour": 16,
       "hours_per_week": 32,
+      "research_unverified": {
+        "profile": "示例只提供州名",
+        "amenities": "示例只提供州名，无法判断居住地周边配套",
+        "employer_reviews": "示例未提供雇主或工作地址",
+        "ssn_office": "示例缺少城市或 ZIP，无法确定附近 SSA",
+        "state_id_office": "示例缺少城市或 ZIP，无法确定附近 DMV"
+      },
       "cautions": {"工时": "32 小时是平均值，非保证"}
     },
     {
@@ -17,6 +26,13 @@
       "wage_usd_per_hour": 17,
       "hours_per_week": 35,
       "rent_usd_per_week": 120,
+      "research_unverified": {
+        "profile": "示例只提供州名",
+        "amenities": "示例只提供州名，无法判断居住地周边配套",
+        "employer_reviews": "示例未提供雇主或工作地址",
+        "ssn_office": "示例缺少城市或 ZIP，无法确定附近 SSA",
+        "state_id_office": "示例缺少城市或 ZIP，无法确定附近 SCDMV 网点"
+      },
       "cautions": {"时薪": "$17 为当前资料值，需以正式 Offer 确认"}
     }
   ]

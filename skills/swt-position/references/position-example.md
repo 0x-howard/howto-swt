@@ -64,7 +64,7 @@ Offer 上确实没写的，回复「没写」，我按估算继续。
 | 生活成本 | 餐饮 $50/周（估）；其他 $15/周（估） | 上班期间免费餐饮；NH 每周基础开销低于 $50；无州销售税 |
 | 交通 | $20/周（估） | 住处到岗骑车约 40 分钟，开车约 12 分钟；雇主协助安排交通；公共交通很弱 |
 | 二工 | 可以（需 CHI 批准） | 二工收入不计入回本 |
-| 落地便利 | 需先有 SSN 才能开工；雇主协助办理 | 最近的 SSA 在 Concord, NH（约 30 英里）；办州 ID：Concord DMV，23 Hazen Drive, Concord, NH 03305（Meredith 至 Concord 镇间驾车约 37–40 英里，估），周一至周五 8:00–16:30，[官网预约](https://www.dmv.nh.gov/appointments-and-services)；到岗时间：尽快 |
+| 落地便利 | 需先有 SSN 才能开工；雇主协助办理 | 办 SSN（SSA）：Concord, NH（约 30 英里）；办州 ID：Concord DMV，23 Hazen Drive, Concord, NH 03305（Meredith 至 Concord 镇间驾车约 37–40 英里，估），周一至周五 8:00–16:30，[官网预约](https://www.dmv.nh.gov/appointments-and-services)；到岗时间：尽快 |
 
 ### 小镇与雇主核查
 

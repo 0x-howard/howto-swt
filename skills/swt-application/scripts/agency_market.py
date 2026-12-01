@@ -101,33 +101,16 @@ def planning_fee_for(name: str | None) -> dict | None:
     }
 
 
-def agency_ask_options(*, global_default_cny: float) -> list[dict]:
-    """AskQuestion options: named agencies with table fee + other + unknown."""
-    data = _load()
-    options: list[dict] = []
-    for a in data.get("agencies") or []:
-        fee = a.get("planning_default_cny")
-        if fee is None:
-            continue
-        name = a["name"]
-        options.append({
-            "id": f"agency:{name}",
-            "label": f"{name}（表内约¥{int(fee):,}）",
-            "agency": name,
-            "proposed_project_cost_cny": int(fee),
-        })
-    options.append({
-        "id": "agency_other",
-        "label": "其他机构／我自己填项目费",
-        "agency": AGENCY_OTHER,
-    })
-    display = f"¥{float(global_default_cny):,.0f}"
-    options.append({
-        "id": "agency_unknown",
-        "label": f"不确定，用通用默认 {display}",
-        "agency": AGENCY_UNKNOWN,
-        "proposed_project_cost_cny": float(global_default_cny),
-    })
+def agency_ask_options() -> list[dict]:
+    """List agency names for intake without exposing planning prices."""
+    options = [
+        {"id": f"agency:{item['name']}", "label": item["name"], "agency": item["name"]}
+        for item in _load().get("agencies", [])
+    ]
+    options.extend([
+        {"id": "agency_other", "label": "其他机构", "agency": AGENCY_OTHER},
+        {"id": "agency_unknown", "label": "不确定／还没报名", "agency": AGENCY_UNKNOWN},
+    ])
     return options
 
 

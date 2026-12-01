@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """October 2026 student-facing output and dispatch regression checks."""
+import json
+import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
@@ -139,6 +142,87 @@ class StudentOutputContractTests(unittest.TestCase):
         self.assertNotIn("确认住宿周租", text)
         self.assertNotIn("确认项目费", text)
 
+    def test_single_command_preserves_confirmation_and_rejects_multiple_offers(self):
+        item = offer("Block Island – Prep Cook")
+        del item["project_cost_usd"]
+        item["details"] = full_details()
+        budget = ROOT / "skills/swt-position/scripts/budget.py"
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "offer.json"
+            path.write_text(json.dumps({"offers": [item]}), encoding="utf-8")
+            run = subprocess.run(
+                [sys.executable, str(budget), "--single", "--json", str(path)], capture_output=True, text=True,
+                check=True,
+            )
+            self.assertEqual(json.loads(run.stdout)["stage"], "confirm_assumptions")
+            path.write_text(json.dumps(with_confirm({"offers": [item], "agency": "西米"})), encoding="utf-8")
+            run = subprocess.run(
+                [sys.executable, str(budget), "--single", "--json", str(path)], capture_output=True, text=True,
+                check=True,
+            )
+            blocked = json.loads(run.stdout)
+            self.assertEqual(blocked["stage"], "confirm_assumptions")
+            self.assertEqual([q["id"] for q in blocked["interaction"]["questions"]], ["project_fee"])
+            path.write_text(json.dumps(with_confirm({"offers": [item], "project_cost_cny": 18000})), encoding="utf-8")
+            run = subprocess.run(
+                [sys.executable, str(budget), "--json", str(path)], capture_output=True, text=True, check=True,
+            )
+            self.assertEqual(json.loads(run.stdout)["stage"], "research_needed")
+            path.write_text(json.dumps({"offers": [item, offer("另一个岗位")]}), encoding="utf-8")
+            run = subprocess.run(
+                [sys.executable, str(budget), "--single", str(path)], capture_output=True, text=True,
+            )
+            self.assertEqual(run.returncode, 2)
+            self.assertIn("exactly one offer", run.stderr)
+            self.assertEqual(run.stdout, "")
+
+    def test_partial_project_cost_prompts_only_for_missing_offer(self):
+        first, second = offer("A"), offer("B")
+        del second["project_cost_usd"]
+        data = {"offers": [first, second], "missing_confirmed": True, "agency": "西米"}
+        result = calculate_position_overview(data)
+        question, = result["interaction"]["questions"]
+        self.assertEqual(question["id"], "project_fee")
+        self.assertEqual(question["offer_indexes"], [1])
+
+    def test_complete_report_requires_all_five_research_items(self):
+        item = offer("A")
+        item["details"] = {**full_details(), "state_id_office": "DMV，23 Hazen Drive"}
+        item["town_research"] = {"profile": "夏季音乐节", "amenities": "镇中心可步行买菜"}
+        data = with_confirm({"offers": [item]})
+        pending = calculate_position_overview(data, require_report_inputs=True)
+        self.assertEqual(pending["stage"], "research_needed")
+        self.assertEqual(pending["missing_research"][0]["fields"], ["employer_reviews", "ssn_office"])
+        self.assertNotIn("回本测算", format_position_overview(pending))
+
+        item["research_unverified"] = {"employer_reviews": "地址无法匹配唯一门店", "ssn_office": "缺少可定位的城镇"}
+        text = format_position_overview(calculate_position_overview(data, require_report_inputs=True))
+        first_section, _ = text.split("## 2. 回本测算", 1)
+        self.assertIn("| 小镇画像 | 夏季音乐节 |", first_section)
+        self.assertIn("| 生活便利 | 镇中心可步行买菜 |", first_section)
+        self.assertIn("| 雇主核查 | 未核实（地址无法匹配唯一门店） |", first_section)
+        self.assertIn("办 SSN（SSA）：未核实（缺少可定位的城镇）", first_section)
+        self.assertIn("办州 ID：DMV，23 Hazen Drive", first_section)
+        self.assertNotIn("## 3. 小镇", text)
+
+    def test_confirmed_project_cost_estimate_is_still_labeled(self):
+        item = offer("A")
+        del item["project_cost_usd"]
+        result = calculate_position_overview(with_confirm({
+            "offers": [item], "project_cost_cny": 20500, "project_cost_estimated": True, "fx_cny_per_usd": 7,
+        }))
+        text = format_position_overview(result)
+        self.assertIn("假设项目费 ¥20,500", text.splitlines()[0])
+        self.assertIn("项目费（¥20,500，估）", text)
+
+    def test_missing_wage_blocks_before_project_fee_confirmation(self):
+        item = offer("A")
+        del item["wage_usd_per_hour"]
+        del item["project_cost_usd"]
+        result = calculate_position_overview({"offers": [item]})
+        self.assertEqual(result["stage"], "ask_missing")
+        self.assertEqual(result["missing_fields"][0]["fields"], ["时薪（Hourly wage）"])
+
     def test_each_missing_field_is_its_own_question(self):
         item = offer("A")
         del item["rent_usd_per_week"]
@@ -170,7 +254,7 @@ class StudentOutputContractTests(unittest.TestCase):
         self.assertIn("报名机构", text)
         self.assertNotIn("确认小费", text)
 
-    def test_agency_then_table_fee(self):
+    def test_agency_then_actual_fee_then_optional_estimate(self):
         item = offer("A")
         item["details"] = full_details()
         del item["project_cost_usd"]
@@ -181,8 +265,21 @@ class StudentOutputContractTests(unittest.TestCase):
         })
         q = second["assumption_form"]["questions"][0]
         self.assertEqual(q["id"], "project_fee")
-        self.assertEqual(q["proposed"], 20500)
-        self.assertIn("西米", q["prompt"])
+        self.assertNotIn("proposed", q)
+        self.assertIn("实际花了多少", q["title"])
+        fee_unknown = calculate_position_overview({
+            "offers": [item], "missing_confirmed": True, "agency": "西米", "project_cost_unknown": True,
+        })
+        estimate = fee_unknown["interaction"]["questions"][0]
+        self.assertEqual(estimate["id"], "project_fee_estimate")
+        self.assertEqual(estimate["proposed"], 20500)
+        self.assertIn("西米", estimate["prompt"])
+        final = format_position_overview(calculate_position_overview({
+            "offers": [item], "missing_confirmed": True, "agency": "西米",
+            "project_cost_cny": 18000, "fx_cny_per_usd": 7,
+        }))
+        self.assertTrue(final.startswith("**项目费 ¥18,000"))
+        self.assertNotIn("20,500", final)
 
     def test_hours_missing_becomes_its_own_question(self):
         item = offer("B")
